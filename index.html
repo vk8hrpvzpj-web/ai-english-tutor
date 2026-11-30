@@ -278,65 +278,161 @@ textarea:focus {border-color:var(--blue);}
 </div>
 
 <script>
+const STORAGE_KEY = "aiEnglishTutor_v3";
+
 let selectedLevel = "Beginner";
 let selectedMode = "Daily";
 let conversations = 0;
 let words = 0;
+let history = [];
+
+function saveData() {
+  const data = {
+    selectedLevel,
+    selectedMode,
+    conversations,
+    words,
+    history
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) return;
+
+  try {
+    const data = JSON.parse(saved);
+
+    selectedLevel = data.selectedLevel || "Beginner";
+    selectedMode = data.selectedMode || "Daily";
+    conversations = data.conversations || 0;
+    words = data.words || 0;
+    history = data.history || [];
+
+    document.getElementById("chatCount").textContent = conversations;
+    document.getElementById("wordCount").textContent = words;
+
+    // 이전에 선택했던 레벨과 모드 복원
+    document.querySelectorAll("#levels .option").forEach(button => {
+      button.classList.toggle(
+        "selected",
+        button.dataset.level === selectedLevel
+      );
+    });
+
+    document.querySelectorAll("#modes .option").forEach(button => {
+      button.classList.toggle(
+        "selected",
+        button.dataset.mode === selectedMode
+      );
+    });
+
+    updateOpening();
+
+    // 이전 대화 복원
+    history.forEach(item => {
+      addUserMessage(item.text);
+    });
+
+  } catch (error) {
+    console.error("Saved learning data could not be loaded.", error);
+  }
+}
 
 document.querySelectorAll("#levels .option").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll("#levels .option").forEach(b => b.classList.remove("selected"));
+    document.querySelectorAll("#levels .option")
+      .forEach(b => b.classList.remove("selected"));
+
     button.classList.add("selected");
     selectedLevel = button.dataset.level;
     updateOpening();
+    saveData();
   });
 });
 
 document.querySelectorAll("#modes .option").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll("#modes .option").forEach(b => b.classList.remove("selected"));
+    document.querySelectorAll("#modes .option")
+      .forEach(b => b.classList.remove("selected"));
+
     button.classList.add("selected");
     selectedMode = button.dataset.mode;
     updateOpening();
+    saveData();
   });
 });
 
 function updateOpening() {
   let question = "What did you do today?";
-  if (selectedMode === "Business") question = "How do you usually introduce yourself in a business meeting?";
-  if (selectedMode === "Free Talk") question = "What topic would you like to talk about today?";
+
+  if (selectedMode === "Business") {
+    question = "How do you usually introduce yourself in a business meeting?";
+  }
+
+  if (selectedMode === "Free Talk") {
+    question = "What topic would you like to talk about today?";
+  }
+
   document.getElementById("opening").innerHTML =
-    `Hi! I'm your English tutor. 😊<br>Level: <strong>${selectedLevel}</strong> · Mode: <strong>${selectedMode}</strong><br><strong>${question}</strong>`;
+    `Hi! I'm your English tutor. 😊<br>
+     Level: <strong>${selectedLevel}</strong> · Mode: <strong>${selectedMode}</strong><br>
+     <strong>${question}</strong>`;
 }
 
 function safeText(text) {
-  return text.replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
+  return text.replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
+}
+
+function addUserMessage(text) {
+  const chat = document.getElementById("chat");
+  const message = document.createElement("div");
+
+  message.className = "message user-message";
+  message.innerHTML = `<div class="bubble">${safeText(text)}</div>`;
+
+  chat.appendChild(message);
 }
 
 function submitAnswer() {
   const input = document.getElementById("answer");
   const answer = input.value.trim();
+
   if (!answer) {
     alert("Please type your answer first.");
     input.focus();
     return;
   }
 
-  const chat = document.getElementById("chat");
-  const userMessage = document.createElement("div");
-  userMessage.className = "message user-message";
-  userMessage.innerHTML = `<div class="bubble">${safeText(answer)}</div>`;
-  chat.appendChild(userMessage);
+  addUserMessage(answer);
 
+  const wordCount = answer.split(/\s+/).filter(Boolean).length;
+  words += wordCount;
   conversations++;
-  words += answer.split(/\s+/).length;
+
+  const record = {
+    text: answer,
+    level: selectedLevel,
+    mode: selectedMode,
+    date: new Date().toISOString(),
+    wordCount: wordCount
+  };
+
+  history.push(record);
+
   document.getElementById("chatCount").textContent = conversations;
   document.getElementById("wordCount").textContent = words;
 
   let tip = "Try adding more details to make your answer more interesting.";
   let example = "I had a busy day, but I enjoyed it.";
+
   if (selectedMode === "Business") {
     tip = "In business conversations, concise and clear sentences are often effective.";
     example = "I work in business development and focus on building partnerships.";
@@ -347,12 +443,18 @@ function submitAnswer() {
     <p><strong>Learning tip:</strong> ${tip}</p>
     <p><strong>Example:</strong> ${example}</p>
     <p>Great effort! Keep practicing to build confidence. 🌱</p>
-    <p class="small">※ 현재는 데모 피드백입니다. 실제 AI 문장 분석 기능은 다음 단계에서 연결합니다.</p>
+    <p class="small">※ 현재는 데모 피드백입니다. 실제 AI 분석은 추후 연결합니다.</p>
   `;
+
   document.getElementById("feedback").style.display = "block";
+
+  saveData();
   input.value = "";
   chat.scrollTop = chat.scrollHeight;
 }
+
+// 페이지 로드 시 학습 데이터 불러오기
+loadData();
 </script>
 </body>
 </html>
