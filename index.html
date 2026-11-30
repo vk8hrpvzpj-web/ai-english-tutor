@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI English Tutor</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      color: #202944;
+    }
+    header {
+      background: #25345c;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 8px 0 0; color: #d6def5; }
+    .container {
+      max-width: 760px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(30,40,70,0.06);
+    }
+    .tag {
+      display: inline-block;
+      background: #e8edff;
+      color: #445ab3;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 15px;
+      border: 1px solid #d8deeb;
+      border-radius: 12px;
+      font-size: 16px;
+      resize: vertical;
+    }
+    button {
+      background: #5269cf;
+      color: white;
+      border: none;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    button:hover { background: #3d52b5; }
+    .feedback {
+      display: none;
+      background: #f0f7f2;
+      border-left: 4px solid #43a16b;
+      padding: 16px;
+      border-radius: 10px;
+      margin-top: 18px;
+      line-height: 1.7;
+    }
+    .small { color: #68738c; font-size: 14px; }
+    footer { text-align: center; color: #8790a6; padding: 20px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌎 AI English Tutor</h1>
+  <p>Your personal English learning partner</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <span class="tag">Today's Lesson · Beginner</span>
+    <h2>Let's practice English!</h2>
+    <p>아래 질문에 영어로 답해보세요.</p>
+    <h3>What did you do today?</h3>
+    <p class="small">오늘 무엇을 했나요?</p>
+  </div>
+
+  <div class="card">
+    <h2>✍️ Your Answer</h2>
+    <textarea id="answer" placeholder="Write your answer in English here..."></textarea>
+    <button onclick="checkAnswer()">Check My English</button>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div class="card">
+    <h2>📚 My Learning Goal</h2>
+    <p>Practice English every day</p>
+    <p>🎯 Goal: 10 minutes per day</p>
+    <p>🔥 Keep going! Small steps make a big difference.</p>
+  </div>
+
+</div>
+
+<footer>AI English Tutor · My first learning app</footer>
+
+<script>
+  function checkAnswer() {
+    const answer = document.getElementById("answer").value.trim();
+    const feedback = document.getElementById("feedback");
+
+    if (!answer) {
+      alert("Please write your answer first!");
+      return;
+    }
+
+    feedback.style.display = "block";
+
+    feedback.innerHTML = `
+      <h3>💡 Practice Feedback</h3>
+      <p>Great job! You practiced writing in English today.</p>
+      <p><strong>Your sentence:</strong> ${escapeHTML(answer)}</p>
+      <p><strong>Tip:</strong> Try using past tense when talking about
+      what you did today.</p>
+      <p><strong>Example:</strong> I went to work and had lunch with my friend.</p>
+      <p>Keep practicing! 👏</p>
+    `;
+  }
+
+  function escapeHTML(text) {
+    return text.replace(/[&<>"']/g, function(character) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[character];
+    });
+  }
+</script>
+
+</body>
+</html>
