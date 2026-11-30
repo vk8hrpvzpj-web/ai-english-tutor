@@ -181,7 +181,7 @@ textarea:focus {border-color:var(--blue);}
       <div class="side-title">LEARNING MENU</div>
       <div class="nav-item active">✦ &nbsp; Practice English</div>
       <div class="nav-item">📖 &nbsp; Vocabulary</div>
-      <div class="nav-item">🎯 &nbsp; Review Mistakes</div>
+      <div class="nav-item" id="reviewMenu">🎯 &nbsp; Review Mistakes</div>
       <div class="nav-item">📊 &nbsp; My Progress</div>
     </div>
 
@@ -270,7 +270,18 @@ textarea:focus {border-color:var(--blue);}
         <h3>✦ Tutor Feedback</h3>
         <div id="feedbackContent"></div>
       </div>
-    </section>
+    <section class="panel" id="reviewSection" style="margin-top:22px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div>
+      <h2 style="margin:0 0 6px;">🎯 Review Mistakes</h2>
+      <p style="margin:0;color:#7d879a;font-size:13px;">
+        Review the sentences you saved during practice.
+      </p>
+    </div>
+    <span class="badge" id="reviewCount">0 SAVED</span>
+  </div>
+  <div id="reviewList" style="margin-top:18px;"></div>
+</section>
   </main>
 </div>
 
@@ -285,6 +296,18 @@ let selectedMode = "Daily";
 let conversations = 0;
 let words = 0;
 let history = [];
+let reviewItems = [];
+let lastSubmittedAnswer = "";
+
+function safeText(text) {
+  return String(text).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[character]));
+}
 
 function saveData() {
   const data = {
@@ -292,52 +315,79 @@ function saveData() {
     selectedMode,
     conversations,
     words,
-    history
+    history,
+    reviewItems
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
+function updateOpening() {
+  let question = "What did you do today?";
+
+  if (selectedMode === "Business") {
+    question = "How do you usually introduce yourself in a business meeting?";
+  }
+
+  if (selectedMode === "Free Talk") {
+    question = "What topic would you like to talk about today?";
+  }
+
+  document.getElementById("opening").innerHTML =
+    `Hi! I'm your English tutor. 😊<br>
+     Level: <strong>${safeText(selectedLevel)}</strong> · Mode: <strong>${safeText(selectedMode)}</strong><br>
+     <strong>${question}</strong>`;
+}
+
+function addUserMessage(text) {
+  const chat = document.getElementById("chat");
+  const message = document.createElement("div");
+
+  message.className = "message user-message";
+  message.innerHTML = `<div class="bubble">${safeText(text)}</div>`;
+  chat.appendChild(message);
+}
+
 function loadData() {
   const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) return;
 
-  try {
-    const data = JSON.parse(saved);
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
 
-    selectedLevel = data.selectedLevel || "Beginner";
-    selectedMode = data.selectedMode || "Daily";
-    conversations = data.conversations || 0;
-    words = data.words || 0;
-    history = data.history || [];
+      selectedLevel = data.selectedLevel || "Beginner";
+      selectedMode = data.selectedMode || "Daily";
+      conversations = data.conversations || 0;
+      words = data.words || 0;
+      history = data.history || [];
+      reviewItems = data.reviewItems || [];
 
-    document.getElementById("chatCount").textContent = conversations;
-    document.getElementById("wordCount").textContent = words;
+      document.getElementById("chatCount").textContent = conversations;
+      document.getElementById("wordCount").textContent = words;
 
-    // 이전에 선택했던 레벨과 모드 복원
-    document.querySelectorAll("#levels .option").forEach(button => {
-      button.classList.toggle(
-        "selected",
-        button.dataset.level === selectedLevel
-      );
-    });
+      document.querySelectorAll("#levels .option").forEach(button => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.level === selectedLevel
+        );
+      });
 
-    document.querySelectorAll("#modes .option").forEach(button => {
-      button.classList.toggle(
-        "selected",
-        button.dataset.mode === selectedMode
-      );
-    });
+      document.querySelectorAll("#modes .option").forEach(button => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.mode === selectedMode
+        );
+      });
 
-    updateOpening();
+      updateOpening();
 
-    // 이전 대화 복원
-    history.forEach(item => {
-      addUserMessage(item.text);
-    });
+      history.forEach(item => addUserMessage(item.text));
 
-  } catch (error) {
-    console.error("Saved learning data could not be loaded.", error);
+    } catch (error) {
+      console.error("Could not load saved learning data.", error);
+    }
   }
+
+  renderReviews();
 }
 
 document.querySelectorAll("#levels .option").forEach(button => {
@@ -364,43 +414,6 @@ document.querySelectorAll("#modes .option").forEach(button => {
   });
 });
 
-function updateOpening() {
-  let question = "What did you do today?";
-
-  if (selectedMode === "Business") {
-    question = "How do you usually introduce yourself in a business meeting?";
-  }
-
-  if (selectedMode === "Free Talk") {
-    question = "What topic would you like to talk about today?";
-  }
-
-  document.getElementById("opening").innerHTML =
-    `Hi! I'm your English tutor. 😊<br>
-     Level: <strong>${selectedLevel}</strong> · Mode: <strong>${selectedMode}</strong><br>
-     <strong>${question}</strong>`;
-}
-
-function safeText(text) {
-  return text.replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[character]));
-}
-
-function addUserMessage(text) {
-  const chat = document.getElementById("chat");
-  const message = document.createElement("div");
-
-  message.className = "message user-message";
-  message.innerHTML = `<div class="bubble">${safeText(text)}</div>`;
-
-  chat.appendChild(message);
-}
-
 function submitAnswer() {
   const input = document.getElementById("answer");
   const answer = input.value.trim();
@@ -411,21 +424,20 @@ function submitAnswer() {
     return;
   }
 
+  lastSubmittedAnswer = answer;
   addUserMessage(answer);
 
   const wordCount = answer.split(/\s+/).filter(Boolean).length;
   words += wordCount;
   conversations++;
 
-  const record = {
+  history.push({
     text: answer,
     level: selectedLevel,
     mode: selectedMode,
     date: new Date().toISOString(),
     wordCount: wordCount
-  };
-
-  history.push(record);
+  });
 
   document.getElementById("chatCount").textContent = conversations;
   document.getElementById("wordCount").textContent = words;
@@ -442,19 +454,98 @@ function submitAnswer() {
     <p><strong>Your answer:</strong> ${safeText(answer)}</p>
     <p><strong>Learning tip:</strong> ${tip}</p>
     <p><strong>Example:</strong> ${example}</p>
-    <p>Great effort! Keep practicing to build confidence. 🌱</p>
-    <p class="small">※ 현재는 데모 피드백입니다. 실제 AI 분석은 추후 연결합니다.</p>
+    <p>Great effort! Keep practicing. 🌱</p>
+    <p class="small">※ 데모 피드백입니다. 실제 AI 분석 기능은 추후 연결합니다.</p>
+    <button class="primary" onclick="saveForReview()">
+      📌 Save for Review
+    </button>
   `;
 
   document.getElementById("feedback").style.display = "block";
 
   saveData();
   input.value = "";
-  chat.scrollTop = chat.scrollHeight;
+  document.getElementById("chat").scrollTop =
+    document.getElementById("chat").scrollHeight;
 }
 
-// 페이지 로드 시 학습 데이터 불러오기
+function saveForReview() {
+  if (!lastSubmittedAnswer) return;
+
+  const alreadySaved = reviewItems.some(
+    item => item.text.trim().toLowerCase() ===
+            lastSubmittedAnswer.trim().toLowerCase()
+  );
+
+  if (alreadySaved) {
+    alert("This sentence is already in your review list.");
+    return;
+  }
+
+  reviewItems.unshift({
+    id: Date.now(),
+    text: lastSubmittedAnswer,
+    level: selectedLevel,
+    mode: selectedMode,
+    date: new Date().toISOString(),
+    reviewed: false
+  });
+
+  saveData();
+  renderReviews();
+
+  alert("Saved to your review list!");
+}
+
+function renderReviews() {
+  const list = document.getElementById("reviewList");
+  const count = document.getElementById("reviewCount");
+
+  count.textContent = `${reviewItems.length} SAVED`;
+
+  if (reviewItems.length === 0) {
+    list.innerHTML = `
+      <div style="padding:20px;background:#f7f8fc;border-radius:13px;color:#7d879a;font-size:14px;">
+        No saved sentences yet. During practice, click
+        <strong>Save for Review</strong> to add a sentence here.
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = reviewItems.map(item => `
+    <div style="border:1px solid #e7eaf1;border-radius:13px;padding:16px;margin-bottom:12px;">
+      <div style="font-size:14px;line-height:1.6;margin-bottom:10px;">
+        ${safeText(item.text)}
+      </div>
+      <div style="font-size:12px;color:#7d879a;margin-bottom:12px;">
+        ${safeText(item.level)} · ${safeText(item.mode)}
+        · ${new Date(item.date).toLocaleDateString()}
+      </div>
+      ${
+        item.reviewed
+        ? `<span style="color:#2b9b72;font-weight:700;">✓ Reviewed</span>
+           <button class="option" onclick="toggleReviewed(${item.id})">Practice again</button>`
+        : `<button class="primary" onclick="toggleReviewed(${item.id})">Mark as Reviewed</button>`
+      }
+    </div>
+  `).join("");
+}
+
+function toggleReviewed(id) {
+  const item = reviewItems.find(item => item.id === id);
+  if (!item) return;
+
+  item.reviewed = !item.reviewed;
+  saveData();
+  renderReviews();
+}
+
+document.getElementById("reviewMenu").addEventListener("click", () => {
+  document.getElementById("reviewSection").scrollIntoView({
+    behavior: "smooth"
+  });
+});
+
 loadData();
 </script>
-</body>
-</html>
