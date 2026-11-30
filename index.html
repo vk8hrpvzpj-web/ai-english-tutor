@@ -2,149 +2,357 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI English Tutor</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f6fb;
-      color: #202944;
-    }
-    header {
-      background: #25345c;
-      color: white;
-      padding: 22px;
-      text-align: center;
-    }
-    header h1 { margin: 0; font-size: 26px; }
-    header p { margin: 8px 0 0; color: #d6def5; }
-    .container {
-      max-width: 760px;
-      margin: 30px auto;
-      padding: 20px;
-    }
-    .card {
-      background: white;
-      padding: 24px;
-      border-radius: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 18px rgba(30,40,70,0.06);
-    }
-    .tag {
-      display: inline-block;
-      background: #e8edff;
-      color: #445ab3;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-    }
-    textarea {
-      width: 100%;
-      min-height: 120px;
-      padding: 15px;
-      border: 1px solid #d8deeb;
-      border-radius: 12px;
-      font-size: 16px;
-      resize: vertical;
-    }
-    button {
-      background: #5269cf;
-      color: white;
-      border: none;
-      padding: 13px 20px;
-      border-radius: 10px;
-      font-size: 16px;
-      cursor: pointer;
-      margin-top: 12px;
-    }
-    button:hover { background: #3d52b5; }
-    .feedback {
-      display: none;
-      background: #f0f7f2;
-      border-left: 4px solid #43a16b;
-      padding: 16px;
-      border-radius: 10px;
-      margin-top: 18px;
-      line-height: 1.7;
-    }
-    .small { color: #68738c; font-size: 14px; }
-    footer { text-align: center; color: #8790a6; padding: 20px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI English Tutor</title>
+<style>
+:root {
+  --navy:#17243e;
+  --blue:#5368e8;
+  --light:#f5f7fb;
+  --muted:#7d879a;
+  --border:#e7eaf1;
+  --green:#2b9b72;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:var(--light);
+  color:var(--navy);
+}
+button,textarea { font:inherit; }
+button { cursor:pointer; }
+.app { min-height:100vh; }
+.topbar {
+  height:72px;background:white;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5%;position:sticky;top:0;z-index:10;
+}
+.logo { display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px; }
+.logo-icon {
+  width:39px;height:39px;background:var(--blue);border-radius:12px;
+  display:grid;place-items:center;color:white;font-size:20px;
+}
+.top-right {display:flex;align-items:center;gap:15px;color:var(--muted);font-size:14px;}
+.avatar {width:35px;height:35px;border-radius:50%;background:#e8ecff;color:var(--blue);
+display:grid;place-items:center;font-weight:700;}
+.layout {
+  max-width:1250px;margin:30px auto;padding:0 22px;
+  display:grid;grid-template-columns:245px minmax(0,1fr);gap:25px;
+}
+.sidebar {display:flex;flex-direction:column;gap:17px;}
+.panel {
+  background:white;border:1px solid var(--border);border-radius:18px;padding:20px;
+}
+.profile {display:flex;gap:12px;align-items:center;}
+.profile-icon {
+  width:48px;height:48px;border-radius:15px;background:#edf0ff;
+  display:grid;place-items:center;font-size:24px;
+}
+.profile h3 {margin:0 0 5px;font-size:15px;}
+.profile p {margin:0;color:var(--muted);font-size:12px;}
+.side-title {font-size:12px;color:var(--muted);font-weight:700;margin-bottom:13px;}
+.nav-item {
+  padding:11px 12px;border-radius:11px;margin:5px 0;color:#647089;
+  font-size:14px;display:flex;gap:10px;align-items:center;
+}
+.nav-item.active {background:#eef1ff;color:var(--blue);font-weight:700;}
+.goal-head {display:flex;justify-content:space-between;font-size:13px;}
+.progress {height:8px;background:#edf0f6;border-radius:99px;margin:12px 0;overflow:hidden;}
+.progress-bar {width:30%;height:100%;background:var(--blue);border-radius:99px;}
+.goal-foot {font-size:12px;color:var(--muted);}
+.main {min-width:0;}
+.welcome {
+  background:linear-gradient(120deg,#263b70,#5368e8);
+  color:white;border-radius:22px;padding:28px 30px;margin-bottom:22px;
+}
+.welcome .eyebrow {font-size:12px;color:#d9e2ff;letter-spacing:1px;}
+.welcome h1 {font-size:26px;margin:12px 0 8px;}
+.welcome p {color:#e3e9ff;margin:0;font-size:14px;line-height:1.6;}
+.stats {display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.stat {
+  background:white;border:1px solid var(--border);border-radius:16px;padding:18px;
+}
+.stat-label {color:var(--muted);font-size:12px;}
+.stat-value {font-size:23px;font-weight:800;margin:8px 0 4px;}
+.stat-note {font-size:12px;color:var(--green);}
+.lesson {background:white;border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+.lesson-head {
+  padding:22px 24px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.lesson-head h2 {margin:0;font-size:18px;}
+.lesson-head p {margin:6px 0 0;color:var(--muted);font-size:13px;}
+.badge {background:#edf0ff;color:var(--blue);padding:7px 10px;border-radius:99px;font-size:12px;font-weight:700;}
+.controls {display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 24px;}
+.control-label {font-size:12px;color:var(--muted);margin-bottom:9px;font-weight:700;}
+.options {display:flex;gap:7px;flex-wrap:wrap;}
+.option {
+  background:white;border:1px solid var(--border);border-radius:9px;
+  padding:9px 11px;font-size:12px;color:#68748b;
+}
+.option.selected {border-color:var(--blue);background:#f0f2ff;color:var(--blue);font-weight:700;}
+.chat {padding:20px 24px;min-height:220px;background:#fcfcfe;}
+.chat-label {font-size:12px;color:var(--muted);margin-bottom:12px;}
+.message {display:flex;gap:10px;margin-bottom:16px;align-items:flex-start;}
+.bot-icon {
+  width:32px;height:32px;border-radius:11px;background:#e9edff;
+  display:grid;place-items:center;flex-shrink:0;
+}
+.bubble {
+  max-width:90%;background:white;border:1px solid var(--border);
+  padding:13px 15px;border-radius:4px 15px 15px 15px;
+  font-size:14px;line-height:1.65;
+}
+.user-message {justify-content:flex-end;}
+.user-message .bubble {
+  background:var(--blue);color:white;border:0;border-radius:15px 4px 15px 15px;
+}
+.input-area {padding:18px 24px;border-top:1px solid var(--border);}
+textarea {
+  width:100%;min-height:90px;resize:vertical;padding:14px;
+  border:1px solid var(--border);border-radius:13px;outline:none;
+}
+textarea:focus {border-color:var(--blue);}
+.input-bottom {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;}
+.input-hint {font-size:12px;color:var(--muted);}
+.primary {
+  border:0;border-radius:11px;background:var(--blue);color:white;
+  padding:12px 18px;font-weight:700;
+}
+.primary:hover {filter:brightness(.95);}
+.feedback {
+  display:none;margin:0 24px 20px;padding:18px;
+  background:#f0faf5;border:1px solid #d7f0e4;border-radius:15px;
+  font-size:14px;line-height:1.7;
+}
+.feedback h3 {margin:0 0 10px;color:#21815c;font-size:15px;}
+.feedback strong {color:var(--navy);}
+.footer {text-align:center;color:#a1a8b7;font-size:12px;padding:30px;}
+@media(max-width:850px){
+  .layout{grid-template-columns:1fr;}
+  .sidebar{display:grid;grid-template-columns:1fr 1fr;}
+  .sidebar .panel:first-child{grid-column:1/-1;}
+}
+@media(max-width:600px){
+  .topbar{padding:0 16px;}
+  .layout{padding:0 12px;margin:18px auto;}
+  .sidebar{grid-template-columns:1fr;}
+  .stats{gap:8px;}
+  .stat{padding:13px;}
+  .stat-value{font-size:19px;}
+  .welcome{padding:22px;}
+  .welcome h1{font-size:22px;}
+  .controls{grid-template-columns:1fr;padding:18px;}
+  .lesson-head,.chat,.input-area{padding:17px;}
+  .input-bottom{align-items:flex-start;flex-direction:column;}
+  .primary{width:100%;}
+}
+</style>
 </head>
 <body>
+<div class="app">
 
-<header>
-  <h1>🌎 AI English Tutor</h1>
-  <p>Your personal English learning partner</p>
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <span>AI English Tutor</span>
+  </div>
+  <div class="top-right">
+    <span>My Learning</span>
+    <div class="avatar">Y</div>
+  </div>
 </header>
 
-<div class="container">
+<div class="layout">
+  <aside class="sidebar">
+    <div class="panel">
+      <div class="profile">
+        <div class="profile-icon">👋</div>
+        <div>
+          <h3>Welcome, Learner!</h3>
+          <p>Your personal English coach</p>
+        </div>
+      </div>
+    </div>
 
-  <div class="card">
-    <span class="tag">Today's Lesson · Beginner</span>
-    <h2>Let's practice English!</h2>
-    <p>아래 질문에 영어로 답해보세요.</p>
-    <h3>What did you do today?</h3>
-    <p class="small">오늘 무엇을 했나요?</p>
-  </div>
+    <div class="panel">
+      <div class="side-title">LEARNING MENU</div>
+      <div class="nav-item active">✦ &nbsp; Practice English</div>
+      <div class="nav-item">📖 &nbsp; Vocabulary</div>
+      <div class="nav-item">🎯 &nbsp; Review Mistakes</div>
+      <div class="nav-item">📊 &nbsp; My Progress</div>
+    </div>
 
-  <div class="card">
-    <h2>✍️ Your Answer</h2>
-    <textarea id="answer" placeholder="Write your answer in English here..."></textarea>
-    <button onclick="checkAnswer()">Check My English</button>
+    <div class="panel">
+      <div class="side-title">DAILY GOAL</div>
+      <div class="goal-head"><span>Today's practice</span><strong>3 / 10 min</strong></div>
+      <div class="progress"><div class="progress-bar"></div></div>
+      <div class="goal-foot">You're off to a great start! 🌱</div>
+    </div>
+  </aside>
 
-    <div class="feedback" id="feedback"></div>
-  </div>
+  <main class="main">
+    <section class="welcome">
+      <div class="eyebrow">YOUR PERSONAL AI LANGUAGE COACH</div>
+      <h1>Let's make English a habit. ✨</h1>
+      <p>Practice a little every day. Learn from your mistakes.<br>
+      Become more confident, one conversation at a time.</p>
+    </section>
 
-  <div class="card">
-    <h2>📚 My Learning Goal</h2>
-    <p>Practice English every day</p>
-    <p>🎯 Goal: 10 minutes per day</p>
-    <p>🔥 Keep going! Small steps make a big difference.</p>
-  </div>
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label">🔥 Practice streak</div>
+        <div class="stat-value">1 day</div>
+        <div class="stat-note">Keep it going!</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">📚 Words practiced</div>
+        <div class="stat-value" id="wordCount">0</div>
+        <div class="stat-note">Start learning today</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">💬 Conversations</div>
+        <div class="stat-value" id="chatCount">0</div>
+        <div class="stat-note">Every practice counts</div>
+      </div>
+    </section>
 
+    <section class="lesson">
+      <div class="lesson-head">
+        <div>
+          <h2>English Conversation</h2>
+          <p>Choose your level and practice mode</p>
+        </div>
+        <span class="badge">LIVE PRACTICE</span>
+      </div>
+
+      <div class="controls">
+        <div>
+          <div class="control-label">YOUR LEVEL</div>
+          <div class="options" id="levels">
+            <button class="option selected" data-level="Beginner">Beginner</button>
+            <button class="option" data-level="Intermediate">Intermediate</button>
+            <button class="option" data-level="Advanced">Advanced</button>
+          </div>
+        </div>
+        <div>
+          <div class="control-label">PRACTICE MODE</div>
+          <div class="options" id="modes">
+            <button class="option selected" data-mode="Daily">Daily</button>
+            <button class="option" data-mode="Business">Business</button>
+            <button class="option" data-mode="Free Talk">Free Talk</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat" id="chat">
+        <div class="chat-label">YOUR CONVERSATION</div>
+        <div class="message">
+          <div class="bot-icon">✦</div>
+          <div class="bubble" id="opening">
+            Hi! I'm your AI English tutor. 😊<br>
+            Let's start with an easy question:<br><strong>What did you do today?</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-area">
+        <textarea id="answer" placeholder="Type your answer in English..."></textarea>
+        <div class="input-bottom">
+          <span class="input-hint">Write naturally. Mistakes are part of learning!</span>
+          <button class="primary" onclick="submitAnswer()">Send & Get Feedback →</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback">
+        <h3>✦ Tutor Feedback</h3>
+        <div id="feedbackContent"></div>
+      </div>
+    </section>
+  </main>
 </div>
 
-<footer>AI English Tutor · My first learning app</footer>
+<footer class="footer">AI English Tutor · Practice every day, improve for life.</footer>
+</div>
 
 <script>
-  function checkAnswer() {
-    const answer = document.getElementById("answer").value.trim();
-    const feedback = document.getElementById("feedback");
+let selectedLevel = "Beginner";
+let selectedMode = "Daily";
+let conversations = 0;
+let words = 0;
 
-    if (!answer) {
-      alert("Please write your answer first!");
-      return;
-    }
+document.querySelectorAll("#levels .option").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#levels .option").forEach(b => b.classList.remove("selected"));
+    button.classList.add("selected");
+    selectedLevel = button.dataset.level;
+    updateOpening();
+  });
+});
 
-    feedback.style.display = "block";
+document.querySelectorAll("#modes .option").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#modes .option").forEach(b => b.classList.remove("selected"));
+    button.classList.add("selected");
+    selectedMode = button.dataset.mode;
+    updateOpening();
+  });
+});
 
-    feedback.innerHTML = `
-      <h3>💡 Practice Feedback</h3>
-      <p>Great job! You practiced writing in English today.</p>
-      <p><strong>Your sentence:</strong> ${escapeHTML(answer)}</p>
-      <p><strong>Tip:</strong> Try using past tense when talking about
-      what you did today.</p>
-      <p><strong>Example:</strong> I went to work and had lunch with my friend.</p>
-      <p>Keep practicing! 👏</p>
-    `;
+function updateOpening() {
+  let question = "What did you do today?";
+  if (selectedMode === "Business") question = "How do you usually introduce yourself in a business meeting?";
+  if (selectedMode === "Free Talk") question = "What topic would you like to talk about today?";
+  document.getElementById("opening").innerHTML =
+    `Hi! I'm your English tutor. 😊<br>Level: <strong>${selectedLevel}</strong> · Mode: <strong>${selectedMode}</strong><br><strong>${question}</strong>`;
+}
+
+function safeText(text) {
+  return text.replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function submitAnswer() {
+  const input = document.getElementById("answer");
+  const answer = input.value.trim();
+  if (!answer) {
+    alert("Please type your answer first.");
+    input.focus();
+    return;
   }
 
-  function escapeHTML(text) {
-    return text.replace(/[&<>"']/g, function(character) {
-      return {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[character];
-    });
+  const chat = document.getElementById("chat");
+  const userMessage = document.createElement("div");
+  userMessage.className = "message user-message";
+  userMessage.innerHTML = `<div class="bubble">${safeText(answer)}</div>`;
+  chat.appendChild(userMessage);
+
+  conversations++;
+  words += answer.split(/\s+/).length;
+  document.getElementById("chatCount").textContent = conversations;
+  document.getElementById("wordCount").textContent = words;
+
+  let tip = "Try adding more details to make your answer more interesting.";
+  let example = "I had a busy day, but I enjoyed it.";
+  if (selectedMode === "Business") {
+    tip = "In business conversations, concise and clear sentences are often effective.";
+    example = "I work in business development and focus on building partnerships.";
   }
+
+  document.getElementById("feedbackContent").innerHTML = `
+    <p><strong>Your answer:</strong> ${safeText(answer)}</p>
+    <p><strong>Learning tip:</strong> ${tip}</p>
+    <p><strong>Example:</strong> ${example}</p>
+    <p>Great effort! Keep practicing to build confidence. 🌱</p>
+    <p class="small">※ 현재는 데모 피드백입니다. 실제 AI 문장 분석 기능은 다음 단계에서 연결합니다.</p>
+  `;
+  document.getElementById("feedback").style.display = "block";
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+}
 </script>
-
 </body>
 </html>
