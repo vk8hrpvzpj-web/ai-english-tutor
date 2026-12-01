@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI English Tutor</title>
+
 <style>
 :root {
   --navy:#17243e;
@@ -14,151 +15,687 @@
   --border:#e7eaf1;
   --green:#2b9b72;
 }
+
 * { box-sizing:border-box; }
+
 body {
   margin:0;
   font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   background:var(--light);
   color:var(--navy);
 }
+
 button,textarea { font:inherit; }
 button { cursor:pointer; }
+
 .app { min-height:100vh; }
+
 .topbar {
-  height:72px;background:white;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 5%;position:sticky;top:0;z-index:10;
+  height:72px;
+  background:white;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 5%;
+  position:sticky;
+  top:0;
+  z-index:10;
 }
-.logo { display:flex;align-items:center;gap:11px;font-weight:800;font-size:19px; }
+
+.logo {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-weight:800;
+  font-size:19px;
+}
+
 .logo-icon {
-  width:39px;height:39px;background:var(--blue);border-radius:12px;
-  display:grid;place-items:center;color:white;font-size:20px;
+  width:39px;
+  height:39px;
+  background:var(--blue);
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:20px;
 }
-.top-right {display:flex;align-items:center;gap:15px;color:var(--muted);font-size:14px;}
-.avatar {width:35px;height:35px;border-radius:50%;background:#e8ecff;color:var(--blue);
-display:grid;place-items:center;font-weight:700;}
+
+.top-right {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.avatar {
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#e8ecff;
+  color:var(--blue);
+  display:grid;
+  place-items:center;
+  font-weight:700;
+  font-size:22px;
+  overflow:hidden;
+  flex-shrink:0;
+}
+
+.avatar img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
 .layout {
-  max-width:1250px;margin:30px auto;padding:0 22px;
-  display:grid;grid-template-columns:245px minmax(0,1fr);gap:25px;
+  max-width:1250px;
+  margin:30px auto;
+  padding:0 22px;
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:25px;
 }
-.sidebar {display:flex;flex-direction:column;gap:17px;}
+
+.sidebar {
+  display:flex;
+  flex-direction:column;
+  gap:17px;
+}
+
 .panel {
-  background:white;border:1px solid var(--border);border-radius:18px;padding:20px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
 }
-.profile {display:flex;gap:12px;align-items:center;}
+
+.profile {
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
 .profile-icon {
-  width:48px;height:48px;border-radius:15px;background:#edf0ff;
-  display:grid;place-items:center;font-size:24px;
+  width:48px;
+  height:48px;
+  border-radius:15px;
+  background:#edf0ff;
+  display:grid;
+  place-items:center;
+  font-size:24px;
+  overflow:hidden;
+  flex-shrink:0;
 }
-.profile h3 {margin:0 0 5px;font-size:15px;}
-.profile p {margin:0;color:var(--muted);font-size:12px;}
-.side-title {font-size:12px;color:var(--muted);font-weight:700;margin-bottom:13px;}
+
+.profile-icon img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.profile h3 {
+  margin:0 0 5px;
+  font-size:15px;
+}
+
+.profile p {
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.side-title {
+  font-size:12px;
+  color:var(--muted);
+  font-weight:700;
+  margin-bottom:13px;
+}
+
 .nav-item {
-  padding:11px 12px;border-radius:11px;margin:5px 0;color:#647089;
-  font-size:14px;display:flex;gap:10px;align-items:center;
+  padding:11px 12px;
+  border-radius:11px;
+  margin:5px 0;
+  color:#647089;
+  font-size:14px;
+  display:flex;
+  gap:10px;
+  align-items:center;
   cursor:pointer;
 }
-.nav-item.active {background:#eef1ff;color:var(--blue);font-weight:700;}
-.goal-head {display:flex;justify-content:space-between;font-size:13px;}
-.progress {height:8px;background:#edf0f6;border-radius:99px;margin:12px 0;overflow:hidden;}
-.progress-bar {width:0%;height:100%;background:var(--blue);border-radius:99px;transition:width .3s;}
-.goal-foot {font-size:12px;color:var(--muted);}
-.main {min-width:0;}
+
+.nav-item.active {
+  background:#eef1ff;
+  color:var(--blue);
+  font-weight:700;
+}
+
+.goal-head {
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+}
+
+.progress {
+  height:8px;
+  background:#edf0f6;
+  border-radius:99px;
+  margin:12px 0;
+  overflow:hidden;
+}
+
+.progress-bar {
+  width:0%;
+  height:100%;
+  background:var(--blue);
+  border-radius:99px;
+  transition:width .3s;
+}
+
+.goal-foot {
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* Character settings */
+
+.character-panel h3 {
+  margin:0 0 16px;
+  font-size:15px;
+}
+
+.character-group {
+  margin-bottom:18px;
+}
+
+.character-label {
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+
+.character-options {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.character-choice {
+  border:2px solid var(--border);
+  background:white;
+  border-radius:12px;
+  padding:9px 8px;
+  min-width:64px;
+  color:var(--navy);
+  text-align:center;
+  transition:.2s;
+}
+
+.character-choice:hover {
+  border-color:#aeb8f8;
+}
+
+.character-choice.selected {
+  border-color:var(--blue);
+  background:#f0f2ff;
+}
+
+.character-face {
+  font-size:27px;
+  display:block;
+  margin-bottom:5px;
+}
+
+.character-name {
+  font-size:11px;
+}
+
+.character-preview {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  background:#f7f8fc;
+  border-radius:13px;
+  margin-top:10px;
+}
+
+.character-preview img,
+.preview-emoji {
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  object-fit:cover;
+  display:grid;
+  place-items:center;
+  font-size:30px;
+  background:#e9edff;
+  flex-shrink:0;
+  overflow:hidden;
+}
+
+.character-preview strong {
+  font-size:13px;
+}
+
+.character-preview p {
+  font-size:11px;
+  color:var(--muted);
+  margin:4px 0 0;
+}
+
+.character-upload {
+  display:inline-block;
+  padding:10px 12px;
+  background:#eef1ff;
+  color:var(--blue);
+  border-radius:9px;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.character-upload:hover {
+  background:#e3e7ff;
+}
+
+.character-upload input {
+  display:none;
+}
+
+.character-note {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.5;
+  margin-top:8px;
+}
+
+.remove-photo {
+  border:0;
+  background:transparent;
+  color:#a05b5b;
+  font-size:11px;
+  padding:7px 0;
+  display:none;
+}
+
+/* Main area */
+
+.main {
+  min-width:0;
+}
+
 .welcome {
   background:linear-gradient(120deg,#263b70,#5368e8);
-  color:white;border-radius:22px;padding:28px 30px;margin-bottom:22px;
+  color:white;
+  border-radius:22px;
+  padding:28px 30px;
+  margin-bottom:22px;
 }
-.welcome .eyebrow {font-size:12px;color:#d9e2ff;letter-spacing:1px;}
-.welcome h1 {font-size:26px;margin:12px 0 8px;}
-.welcome p {color:#e3e9ff;margin:0;font-size:14px;line-height:1.6;}
-.stats {display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+
+.welcome .eyebrow {
+  font-size:12px;
+  color:#d9e2ff;
+  letter-spacing:1px;
+}
+
+.welcome h1 {
+  font-size:26px;
+  margin:12px 0 8px;
+}
+
+.welcome p {
+  color:#e3e9ff;
+  margin:0;
+  font-size:14px;
+  line-height:1.6;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-bottom:22px;
+}
+
 .stat {
-  background:white;border:1px solid var(--border);border-radius:16px;padding:18px;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:18px;
 }
-.stat-label {color:var(--muted);font-size:12px;}
-.stat-value {font-size:23px;font-weight:800;margin:8px 0 4px;}
-.stat-note {font-size:12px;color:var(--green);}
-.lesson {background:white;border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+
+.stat-label {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.stat-value {
+  font-size:23px;
+  font-weight:800;
+  margin:8px 0 4px;
+}
+
+.stat-note {
+  font-size:12px;
+  color:var(--green);
+}
+
+.lesson {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:20px;
+  overflow:hidden;
+}
+
 .lesson-head {
-  padding:22px 24px;border-bottom:1px solid var(--border);
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:22px 24px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
 }
-.lesson-head h2 {margin:0;font-size:18px;}
-.lesson-head p {margin:6px 0 0;color:var(--muted);font-size:13px;}
-.badge {background:#edf0ff;color:var(--blue);padding:7px 10px;border-radius:99px;font-size:12px;font-weight:700;}
-.controls {display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px 24px;}
-.control-label {font-size:12px;color:var(--muted);margin-bottom:9px;font-weight:700;}
-.options {display:flex;gap:7px;flex-wrap:wrap;}
+
+.lesson-head h2 {
+  margin:0;
+  font-size:18px;
+}
+
+.lesson-head p {
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.badge {
+  background:#edf0ff;
+  color:var(--blue);
+  padding:7px 10px;
+  border-radius:99px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.controls {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  padding:20px 24px;
+}
+
+.control-label {
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:9px;
+  font-weight:700;
+}
+
+.options {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+
 .option {
-  background:white;border:1px solid var(--border);border-radius:9px;
-  padding:9px 11px;font-size:12px;color:#68748b;
+  background:white;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:9px 11px;
+  font-size:12px;
+  color:#68748b;
 }
-.option.selected {border-color:var(--blue);background:#f0f2ff;color:var(--blue);font-weight:700;}
-.chat {padding:20px 24px;min-height:220px;background:#fcfcfe;}
-.chat-label {font-size:12px;color:var(--muted);margin-bottom:12px;}
-.message {display:flex;gap:10px;margin-bottom:16px;align-items:flex-start;}
-.bot-icon {
-  width:32px;height:32px;border-radius:11px;background:#e9edff;
-  display:grid;place-items:center;flex-shrink:0;
+
+.option.selected {
+  border-color:var(--blue);
+  background:#f0f2ff;
+  color:var(--blue);
+  font-weight:700;
 }
+
+/* Conversation */
+
+.chat {
+  padding:20px 24px;
+  min-height:220px;
+  max-height:550px;
+  overflow-y:auto;
+  background:#fcfcfe;
+}
+
+.chat-label {
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:16px;
+}
+
+.message {
+  display:flex;
+  gap:10px;
+  margin-bottom:16px;
+  align-items:flex-end;
+}
+
+.bot-icon,
+.user-chat-avatar {
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+  font-size:22px;
+  background:#e9edff;
+  overflow:hidden;
+}
+
+.user-chat-avatar {
+  background:#edf0ff;
+}
+
+.user-chat-avatar img,
+.bot-icon img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
 .bubble {
-  max-width:90%;background:white;border:1px solid var(--border);
-  padding:13px 15px;border-radius:4px 15px 15px 15px;
-  font-size:14px;line-height:1.65;
+  max-width:90%;
+  background:white;
+  border:1px solid var(--border);
+  padding:13px 15px;
+  border-radius:4px 15px 15px 15px;
+  font-size:14px;
+  line-height:1.65;
   overflow-wrap:anywhere;
 }
-.user-message {justify-content:flex-end;}
+
+.user-message {
+  justify-content:flex-end;
+}
+
 .user-message .bubble {
-  background:var(--blue);color:white;border:0;border-radius:15px 4px 15px 15px;
+  background:var(--blue);
+  color:white;
+  border:0;
+  border-radius:15px 4px 15px 15px;
 }
-.input-area {padding:18px 24px;border-top:1px solid var(--border);}
+
+.input-area {
+  padding:18px 24px;
+  border-top:1px solid var(--border);
+}
+
 textarea {
-  width:100%;min-height:90px;resize:vertical;padding:14px;
-  border:1px solid var(--border);border-radius:13px;outline:none;
+  width:100%;
+  min-height:90px;
+  resize:vertical;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  outline:none;
 }
-textarea:focus {border-color:var(--blue);}
-.input-bottom {display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;}
-.input-hint {font-size:12px;color:var(--muted);}
+
+textarea:focus {
+  border-color:var(--blue);
+}
+
+.input-bottom {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:12px;
+}
+
+.input-hint {
+  font-size:12px;
+  color:var(--muted);
+}
+
 .primary {
-  border:0;border-radius:11px;background:var(--blue);color:white;
-  padding:12px 18px;font-weight:700;
+  border:0;
+  border-radius:11px;
+  background:var(--blue);
+  color:white;
+  padding:12px 18px;
+  font-weight:700;
 }
-.primary:hover {filter:brightness(.95);}
-.primary:disabled {opacity:.55;cursor:not-allowed;}
+
+.primary:hover {
+  filter:brightness(.95);
+}
+
+.primary:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
 .feedback {
-  display:none;margin:0 24px 20px;padding:18px;
-  background:#f0faf5;border:1px solid #d7f0e4;border-radius:15px;
-  font-size:14px;line-height:1.7;
+  display:none;
+  margin:0 24px 20px;
+  padding:18px;
+  background:#f0faf5;
+  border:1px solid #d7f0e4;
+  border-radius:15px;
+  font-size:14px;
+  line-height:1.7;
 }
-.feedback h3 {margin:0 0 10px;color:#21815c;font-size:15px;}
-.feedback strong {color:var(--navy);}
-.feedback p {margin:8px 0;}
+
+.feedback h3 {
+  margin:0 0 10px;
+  color:#21815c;
+  font-size:15px;
+}
+
+.feedback strong {
+  color:var(--navy);
+}
+
+.feedback p {
+  margin:8px 0;
+}
+
 .feedback-section {
-  padding:11px 13px;background:white;border-radius:10px;margin:10px 0;
+  padding:11px 13px;
+  background:white;
+  border-radius:10px;
+  margin:10px 0;
 }
-.status-message {font-size:13px;color:var(--muted);margin-top:10px;}
-.footer {text-align:center;color:#a1a8b7;font-size:12px;padding:30px;}
-@media(max-width:850px){
-  .layout{grid-template-columns:1fr;}
-  .sidebar{display:grid;grid-template-columns:1fr 1fr;}
-  .sidebar .panel:first-child{grid-column:1/-1;}
+
+.status-message {
+  font-size:13px;
+  color:var(--muted);
+  margin-top:10px;
 }
-@media(max-width:600px){
-  .topbar{padding:0 16px;}
-  .layout{padding:0 12px;margin:18px auto;}
-  .sidebar{grid-template-columns:1fr;}
-  .stats{gap:8px;}
-  .stat{padding:13px;}
-  .stat-value{font-size:19px;}
-  .welcome{padding:22px;}
-  .welcome h1{font-size:22px;}
-  .controls{grid-template-columns:1fr;padding:18px;}
-  .lesson-head,.chat,.input-area{padding:17px;}
-  .input-bottom{align-items:flex-start;flex-direction:column;}
-  .primary{width:100%;}
+
+.footer {
+  text-align:center;
+  color:#a1a8b7;
+  font-size:12px;
+  padding:30px;
+}
+
+@media(max-width:850px) {
+  .layout {
+    grid-template-columns:1fr;
+  }
+
+  .sidebar {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+
+  .sidebar .panel:first-child {
+    grid-column:1/-1;
+  }
+}
+
+@media(max-width:600px) {
+  .topbar {
+    padding:0 16px;
+  }
+
+  .layout {
+    padding:0 12px;
+    margin:18px auto;
+  }
+
+  .sidebar {
+    grid-template-columns:1fr;
+  }
+
+  .stats {
+    gap:8px;
+  }
+
+  .stat {
+    padding:13px;
+  }
+
+  .stat-value {
+    font-size:19px;
+  }
+
+  .welcome {
+    padding:22px;
+  }
+
+  .welcome h1 {
+    font-size:22px;
+  }
+
+  .controls {
+    grid-template-columns:1fr;
+    padding:18px;
+  }
+
+  .lesson-head,
+  .chat,
+  .input-area {
+    padding:17px;
+  }
+
+  .input-bottom {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .primary {
+    width:100%;
+  }
+
+  .feedback {
+    margin:0 12px 16px;
+  }
 }
 </style>
 </head>
+
 <body>
 <div class="app">
 
@@ -167,20 +704,95 @@ textarea:focus {border-color:var(--blue);}
     <div class="logo-icon">✦</div>
     <span>AI English Tutor</span>
   </div>
+
   <div class="top-right">
     <span>My Learning</span>
-    <div class="avatar">Y</div>
+    <div class="avatar" id="headerAvatar">🧑🏻‍🎓</div>
   </div>
 </header>
 
 <div class="layout">
+
   <aside class="sidebar">
+
     <div class="panel">
       <div class="profile">
-        <div class="profile-icon">👋</div>
+        <div class="profile-icon" id="profileIcon">🧑🏻‍🎓</div>
         <div>
           <h3>Welcome, Learner!</h3>
           <p>Your personal English coach</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Character settings -->
+    <div class="panel character-panel">
+      <h3>🎨 My Characters</h3>
+
+      <div class="character-group">
+        <div class="character-label">AI ENGLISH TEACHER</div>
+
+        <div class="character-options">
+          <button class="character-choice selected"
+                  type="button" data-teacher="female">
+            <span class="character-face">👩🏻‍🏫</span>
+            <span class="character-name">Female</span>
+          </button>
+
+          <button class="character-choice"
+                  type="button" data-teacher="male">
+            <span class="character-face">👨🏻‍🏫</span>
+            <span class="character-name">Male</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="character-group">
+        <div class="character-label">MY AVATAR</div>
+
+        <div class="character-options">
+          <button class="character-choice selected"
+                  type="button" data-avatar="student">
+            <span class="character-face">🧑🏻‍🎓</span>
+            <span class="character-name">Student</span>
+          </button>
+
+          <button class="character-choice"
+                  type="button" data-avatar="casual">
+            <span class="character-face">👨🏻</span>
+            <span class="character-name">Casual</span>
+          </button>
+
+          <button class="character-choice"
+                  type="button" data-avatar="creative">
+            <span class="character-face">👨🏻‍💻</span>
+            <span class="character-name">Creative</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="character-preview">
+        <div id="myAvatarPreview" class="preview-emoji">🧑🏻‍🎓</div>
+        <div>
+          <strong>My Character</strong>
+          <p>Your personal learning avatar</p>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label class="character-upload">
+          📷 Upload My Photo
+          <input type="file" id="avatarUpload" accept="image/*">
+        </label>
+
+        <button class="remove-photo" id="removePhotoButton"
+                type="button">
+          Remove uploaded photo
+        </button>
+
+        <div class="character-note">
+          Upload a photo to use as your personal avatar.
+          Your photo is stored in this browser.
         </div>
       </div>
     </div>
@@ -195,73 +807,95 @@ textarea:focus {border-color:var(--blue);}
 
     <div class="panel">
       <div class="side-title">DAILY GOAL</div>
+
       <div class="goal-head">
         <span>Today's practice</span>
         <strong id="goalText">0 / 10 min</strong>
       </div>
-      <div class="progress"><div class="progress-bar" id="goalBar"></div></div>
+
+      <div class="progress">
+        <div class="progress-bar" id="goalBar"></div>
+      </div>
+
       <div class="goal-foot">Keep practicing every day! 🌱</div>
     </div>
+
   </aside>
 
   <main class="main">
+
     <section class="welcome">
       <div class="eyebrow">YOUR PERSONAL AI LANGUAGE COACH</div>
       <h1>Let's make English a habit. ✨</h1>
-      <p>Practice a little every day. Learn from your mistakes.<br>
-      Become more confident, one conversation at a time.</p>
+      <p>
+        Practice a little every day. Learn from your mistakes.<br>
+        Become more confident, one conversation at a time.
+      </p>
     </section>
 
     <section class="stats">
+
       <div class="stat">
         <div class="stat-label">🔥 Practice streak</div>
         <div class="stat-value">1 day</div>
         <div class="stat-note">Keep it going!</div>
       </div>
+
       <div class="stat">
         <div class="stat-label">📚 Words practiced</div>
         <div class="stat-value" id="wordCount">0</div>
         <div class="stat-note">Start learning today</div>
       </div>
+
       <div class="stat">
         <div class="stat-label">💬 Conversations</div>
         <div class="stat-value" id="chatCount">0</div>
         <div class="stat-note">Every practice counts</div>
       </div>
+
     </section>
 
     <section class="lesson">
+
       <div class="lesson-head">
         <div>
           <h2>English Conversation</h2>
           <p>Choose your level and practice mode</p>
         </div>
+
         <span class="badge">LIVE AI PRACTICE</span>
       </div>
 
       <div class="controls">
+
         <div>
           <div class="control-label">YOUR LEVEL</div>
+
           <div class="options" id="levels">
             <button class="option selected" data-level="Beginner">Beginner</button>
             <button class="option" data-level="Intermediate">Intermediate</button>
             <button class="option" data-level="Advanced">Advanced</button>
           </div>
         </div>
+
         <div>
           <div class="control-label">PRACTICE MODE</div>
+
           <div class="options" id="modes">
             <button class="option selected" data-mode="Daily">Daily</button>
             <button class="option" data-mode="Business">Business</button>
             <button class="option" data-mode="Free Talk">Free Talk</button>
           </div>
         </div>
+
       </div>
 
       <div class="chat" id="chat">
         <div class="chat-label">YOUR CONVERSATION</div>
+
         <div class="message">
-          <div class="bot-icon">✦</div>
+          <div class="bot-icon" id="openingBotIcon">👩🏻‍🏫</div>
+
           <div class="bubble" id="opening">
             Hi! I'm your AI English tutor. 😊<br>
             Let's start with an easy question:<br>
@@ -271,13 +905,20 @@ textarea:focus {border-color:var(--blue);}
       </div>
 
       <div class="input-area">
-        <textarea id="answer" placeholder="Type your answer in English..."></textarea>
+        <textarea id="answer"
+          placeholder="Type your answer in English..."></textarea>
+
         <div class="input-bottom">
-          <span class="input-hint">Write naturally. Mistakes are part of learning!</span>
-          <button class="primary" id="sendButton" onclick="submitAnswer()">
+          <span class="input-hint">
+            Write naturally. Mistakes are part of learning!
+          </span>
+
+          <button class="primary" id="sendButton"
+                  onclick="submitAnswer()">
             Send & Get Feedback →
           </button>
         </div>
+
         <div class="status-message" id="statusMessage"></div>
       </div>
 
@@ -285,32 +926,61 @@ textarea:focus {border-color:var(--blue);}
         <h3>✦ AI Tutor Feedback</h3>
         <div id="feedbackContent"></div>
       </div>
+
     </section>
 
-    <section class="panel" id="reviewSection" style="margin-top:22px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <section class="panel" id="reviewSection"
+             style="margin-top:22px;">
+
+      <div style="display:flex;justify-content:space-between;
+                  align-items:center;gap:10px;flex-wrap:wrap;">
+
         <div>
           <h2 style="margin:0 0 6px;">🎯 Review Mistakes</h2>
           <p style="margin:0;color:#7d879a;font-size:13px;">
             Review the sentences you saved during practice.
           </p>
         </div>
+
         <span class="badge" id="reviewCount">0 SAVED</span>
       </div>
+
       <div id="reviewList" style="margin-top:18px;"></div>
     </section>
+
   </main>
 </div>
 
-<footer class="footer">AI English Tutor · Practice every day, improve for life.</footer>
+<footer class="footer">
+  AI English Tutor · Practice every day, improve for life.
+</footer>
+
 </div>
 
 <script>
-const API_URL = "https://ai-english-tutor-api.nineman99.workers.dev/analyze";
+const API_URL =
+  "https://ai-english-tutor-api.nineman99.workers.dev/analyze";
+
 const STORAGE_KEY = "aiEnglishTutor_v3";
 
 let selectedLevel = "Beginner";
 let selectedMode = "Daily";
+
+let selectedTeacher = "female";
+let selectedAvatar = "student";
+let uploadedAvatar = "";
+
+const avatarCharacters = {
+  student: "🧑🏻‍🎓",
+  casual: "👨🏻",
+  creative: "👨🏻‍💻"
+};
+
+const teacherCharacters = {
+  female: "👩🏻‍🏫",
+  male: "👨🏻‍🏫"
+};
+
 let conversations = 0;
 let words = 0;
 let history = [];
@@ -334,19 +1004,109 @@ function saveData() {
   const data = {
     selectedLevel,
     selectedMode,
+    selectedTeacher,
+    selectedAvatar,
+    uploadedAvatar,
     conversations,
     words,
     history,
     reviewItems,
     practiceMinutes
   };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (error) {
+    console.error("Could not save data:", error);
+    alert("Browser storage is full. Please use a smaller photo.");
+  }
+}
+
+function updateCharacters() {
+  // Teacher buttons
+  document.querySelectorAll("[data-teacher]").forEach(button => {
+    button.classList.toggle(
+      "selected",
+      button.dataset.teacher === selectedTeacher
+    );
+  });
+
+  // Avatar buttons
+  document.querySelectorAll("[data-avatar]").forEach(button => {
+    button.classList.toggle(
+      "selected",
+      button.dataset.avatar === selectedAvatar && !uploadedAvatar
+    );
+  });
+
+  // My avatar preview
+  const preview = document.getElementById("myAvatarPreview");
+
+  preview.innerHTML = "";
+
+  if (uploadedAvatar) {
+    const img = document.createElement("img");
+    img.src = uploadedAvatar;
+    img.alt = "My avatar";
+    preview.appendChild(img);
+  } else {
+    preview.textContent =
+      avatarCharacters[selectedAvatar] || "🧑🏻‍🎓";
+  }
+
+  // Header avatar
+  const headerAvatar = document.getElementById("headerAvatar");
+
+  headerAvatar.innerHTML = "";
+
+  if (uploadedAvatar) {
+    const img = document.createElement("img");
+    img.src = uploadedAvatar;
+    img.alt = "My avatar";
+    headerAvatar.appendChild(img);
+  } else {
+    headerAvatar.textContent =
+      avatarCharacters[selectedAvatar] || "🧑🏻‍🎓";
+  }
+
+  // Sidebar profile avatar
+  const profileIcon = document.getElementById("profileIcon");
+
+  profileIcon.innerHTML = "";
+
+  if (uploadedAvatar) {
+    const img = document.createElement("img");
+    img.src = uploadedAvatar;
+    img.alt = "My avatar";
+    profileIcon.appendChild(img);
+  } else {
+    profileIcon.textContent =
+      avatarCharacters[selectedAvatar] || "🧑🏻‍🎓";
+  }
+
+  // Teacher icons in chat
+  document.querySelectorAll(".bot-icon").forEach(icon => {
+    icon.textContent =
+      teacherCharacters[selectedTeacher] || "👩🏻‍🏫";
+  });
+
+  const openingIcon = document.getElementById("openingBotIcon");
+
+  if (openingIcon) {
+    openingIcon.textContent =
+      teacherCharacters[selectedTeacher] || "👩🏻‍🏫";
+  }
+
+  document.getElementById("removePhotoButton").style.display =
+    uploadedAvatar ? "inline-block" : "none";
 }
 
 function updateGoal() {
   const minutes = Math.min(practiceMinutes, 10);
+
   document.getElementById("goalText").textContent =
     `${minutes} / 10 min`;
+
   document.getElementById("goalBar").style.width =
     `${minutes * 10}%`;
 }
@@ -355,7 +1115,8 @@ function updateOpening() {
   let question = "What did you do today?";
 
   if (selectedMode === "Business") {
-    question = "How do you usually introduce yourself in a business meeting?";
+    question =
+      "How do you usually introduce yourself in a business meeting?";
   }
 
   if (selectedMode === "Free Talk") {
@@ -364,7 +1125,8 @@ function updateOpening() {
 
   document.getElementById("opening").innerHTML =
     `Hi! I'm your AI English tutor. 😊<br>
-     Level: <strong>${safeText(selectedLevel)}</strong> · Mode: <strong>${safeText(selectedMode)}</strong><br>
+     Level: <strong>${safeText(selectedLevel)}</strong>
+     · Mode: <strong>${safeText(selectedMode)}</strong><br>
      <strong>${safeText(question)}</strong>`;
 }
 
@@ -373,8 +1135,29 @@ function addUserMessage(text) {
   const message = document.createElement("div");
 
   message.className = "message user-message";
-  message.innerHTML = `<div class="bubble">${safeText(text)}</div>`;
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+
+  const avatar = document.createElement("div");
+  avatar.className = "user-chat-avatar";
+
+  if (uploadedAvatar) {
+    const img = document.createElement("img");
+    img.src = uploadedAvatar;
+    img.alt = "My avatar";
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent =
+      avatarCharacters[selectedAvatar] || "🧑🏻‍🎓";
+  }
+
+  message.appendChild(bubble);
+  message.appendChild(avatar);
+
   chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
 }
 
 function addBotMessage(text) {
@@ -382,10 +1165,19 @@ function addBotMessage(text) {
   const message = document.createElement("div");
 
   message.className = "message";
-  message.innerHTML = `
-    <div class="bot-icon">✦</div>
-    <div class="bubble">${safeText(text).replace(/\n/g, "<br>")}</div>
-  `;
+
+  const icon = document.createElement("div");
+  icon.className = "bot-icon";
+  icon.textContent =
+    teacherCharacters[selectedTeacher] || "👩🏻‍🏫";
+
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.innerHTML = safeText(text).replace(/\n/g, "<br>");
+
+  message.appendChild(icon);
+  message.appendChild(bubble);
+
   chat.appendChild(message);
   chat.scrollTop = chat.scrollHeight;
 }
@@ -524,6 +1316,7 @@ async function submitAnswer() {
     addUserMessage(answer);
 
     const wordCount = answer.split(/\s+/).filter(Boolean).length;
+
     words += wordCount;
     conversations++;
     practiceMinutes++;
@@ -542,7 +1335,8 @@ async function submitAnswer() {
     document.getElementById("chatCount").textContent = conversations;
     document.getElementById("wordCount").textContent = words;
 
-    const reply = analysis.reply || analysis.explanation ||
+    const reply = analysis.reply ||
+      analysis.explanation ||
       "Great effort! Let's keep practicing.";
 
     addBotMessage(reply);
@@ -576,8 +1370,9 @@ function saveForReview() {
   if (!lastSubmittedAnswer || !lastAnalysis) return;
 
   const alreadySaved = reviewItems.some(
-    item => item.text.trim().toLowerCase() ===
-            lastSubmittedAnswer.trim().toLowerCase()
+    item =>
+      item.text.trim().toLowerCase() ===
+      lastSubmittedAnswer.trim().toLowerCase()
   );
 
   if (alreadySaved) {
@@ -611,7 +1406,8 @@ function renderReviews() {
 
   if (reviewItems.length === 0) {
     list.innerHTML = `
-      <div style="padding:20px;background:#f7f8fc;border-radius:13px;color:#7d879a;font-size:14px;">
+      <div style="padding:20px;background:#f7f8fc;
+                  border-radius:13px;color:#7d879a;font-size:14px;">
         No saved sentences yet. During practice, click
         <strong>Save for Review</strong> to add a sentence here.
       </div>
@@ -620,19 +1416,23 @@ function renderReviews() {
   }
 
   list.innerHTML = reviewItems.map(item => `
-    <div style="border:1px solid #e7eaf1;border-radius:13px;padding:16px;margin-bottom:12px;">
+    <div style="border:1px solid #e7eaf1;border-radius:13px;
+                padding:16px;margin-bottom:12px;">
+
       <div style="font-size:14px;line-height:1.6;margin-bottom:10px;">
         <strong>Original:</strong><br>
         ${safeText(item.text)}
       </div>
 
-      <div style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#21815c;">
+      <div style="font-size:14px;line-height:1.6;
+                  margin-bottom:10px;color:#21815c;">
         <strong>Corrected:</strong><br>
         ${safeText(item.corrected || item.text)}
       </div>
 
       ${item.explanation ? `
-        <div style="font-size:13px;line-height:1.6;margin-bottom:10px;color:#647089;">
+        <div style="font-size:13px;line-height:1.6;
+                    margin-bottom:10px;color:#647089;">
           ${safeText(item.explanation)}
         </div>
       ` : ""}
@@ -645,8 +1445,10 @@ function renderReviews() {
       ${
         item.reviewed
         ? `<span style="color:#2b9b72;font-weight:700;">✓ Reviewed</span>
-           <button class="option" onclick="toggleReviewed(${item.id})">Practice again</button>`
-        : `<button class="primary" onclick="toggleReviewed(${item.id})">Mark as Reviewed</button>`
+           <button class="option"
+             onclick="toggleReviewed(${item.id})">Practice again</button>`
+        : `<button class="primary"
+             onclick="toggleReviewed(${item.id})">Mark as Reviewed</button>`
       }
     </div>
   `).join("");
@@ -654,9 +1456,11 @@ function renderReviews() {
 
 function toggleReviewed(id) {
   const item = reviewItems.find(item => item.id === id);
+
   if (!item) return;
 
   item.reviewed = !item.reviewed;
+
   saveData();
   renderReviews();
 }
@@ -670,6 +1474,11 @@ function loadData() {
 
       selectedLevel = data.selectedLevel || "Beginner";
       selectedMode = data.selectedMode || "Daily";
+
+      selectedTeacher = data.selectedTeacher || "female";
+      selectedAvatar = data.selectedAvatar || "student";
+      uploadedAvatar = data.uploadedAvatar || "";
+
       conversations = data.conversations || 0;
       words = data.words || 0;
       history = data.history || [];
@@ -706,8 +1515,119 @@ function loadData() {
 
   updateGoal();
   renderReviews();
+  updateCharacters();
 }
 
+// Teacher selection
+document.querySelectorAll("[data-teacher]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedTeacher = button.dataset.teacher;
+    updateCharacters();
+    saveData();
+  });
+});
+
+// Avatar selection
+document.querySelectorAll("[data-avatar]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedAvatar = button.dataset.avatar;
+    uploadedAvatar = "";
+
+    updateCharacters();
+    saveData();
+
+    document.getElementById("avatarUpload").value = "";
+  });
+});
+
+// Photo upload
+document.getElementById("avatarUpload").addEventListener(
+  "change",
+  event => {
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      alert("Please choose a photo smaller than 10 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const image = new Image();
+
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 256;
+
+        canvas.width = size;
+        canvas.height = size;
+
+        const ctx = canvas.getContext("2d");
+
+        const scale = Math.max(
+          size / image.width,
+          size / image.height
+        );
+
+        const width = image.width * scale;
+        const height = image.height * scale;
+
+        ctx.drawImage(
+          image,
+          (size - width) / 2,
+          (size - height) / 2,
+          width,
+          height
+        );
+
+        uploadedAvatar = canvas.toDataURL("image/jpeg", 0.75);
+
+        updateCharacters();
+        saveData();
+
+        alert("Your photo has been registered as your avatar!");
+      };
+
+      image.onerror = () => {
+        alert("Could not read this image. Please try another photo.");
+      };
+
+      image.src = reader.result;
+    };
+
+    reader.onerror = () => {
+      alert("Could not upload this photo. Please try again.");
+    };
+
+    reader.readAsDataURL(file);
+  }
+);
+
+// Remove uploaded photo
+document.getElementById("removePhotoButton").addEventListener(
+  "click",
+  () => {
+    uploadedAvatar = "";
+    selectedAvatar = "student";
+
+    document.getElementById("avatarUpload").value = "";
+
+    updateCharacters();
+    saveData();
+  }
+);
+
+// Level selection
 document.querySelectorAll("#levels .option").forEach(button => {
   button.addEventListener("click", () => {
     document.querySelectorAll("#levels .option")
@@ -715,11 +1635,13 @@ document.querySelectorAll("#levels .option").forEach(button => {
 
     button.classList.add("selected");
     selectedLevel = button.dataset.level;
+
     updateOpening();
     saveData();
   });
 });
 
+// Practice mode selection
 document.querySelectorAll("#modes .option").forEach(button => {
   button.addEventListener("click", () => {
     document.querySelectorAll("#modes .option")
@@ -727,18 +1649,22 @@ document.querySelectorAll("#modes .option").forEach(button => {
 
     button.classList.add("selected");
     selectedMode = button.dataset.mode;
+
     updateOpening();
     saveData();
   });
 });
 
+// Review menu
 document.getElementById("reviewMenu").addEventListener("click", () => {
   document.getElementById("reviewSection").scrollIntoView({
-    behavior: "smooth"
+    behavior:"smooth"
   });
 });
 
+// Start app
 loadData();
 </script>
+
 </body>
 </html>
