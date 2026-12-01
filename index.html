@@ -4,1666 +4,1618 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI English Tutor</title>
+<title>AI Business English Tutor</title>
 
 <style>
 :root {
-  --navy:#17243e;
-  --blue:#5368e8;
-  --light:#f5f7fb;
-  --muted:#7d879a;
-  --border:#e7eaf1;
-  --green:#2b9b72;
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --navy: #14243a;
+  --blue: #3568e8;
+  --blue-light: #eaf1ff;
+  --text: #253247;
+  --muted: #78869a;
+  --border: #e4e9f1;
+  --green: #16a36a;
+  --shadow: 0 8px 28px rgba(22, 38, 62, 0.06);
 }
 
-* { box-sizing:border-box; }
+* { box-sizing: border-box; }
 
 body {
-  margin:0;
-  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-  background:var(--light);
-  color:var(--navy);
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Noto Sans KR", sans-serif;
+  background: var(--bg);
+  color: var(--text);
 }
 
-button,textarea { font:inherit; }
-button { cursor:pointer; }
-
-.app { min-height:100vh; }
-
-.topbar {
-  height:72px;
-  background:white;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:0 5%;
-  position:sticky;
-  top:0;
-  z-index:10;
+button, select, textarea, input {
+  font: inherit;
 }
 
-.logo {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  font-weight:800;
-  font-size:19px;
-}
+button { cursor: pointer; }
 
-.logo-icon {
-  width:39px;
-  height:39px;
-  background:var(--blue);
-  border-radius:12px;
-  display:grid;
-  place-items:center;
-  color:white;
-  font-size:20px;
-}
-
-.top-right {
-  display:flex;
-  align-items:center;
-  gap:15px;
-  color:var(--muted);
-  font-size:14px;
-}
-
-.avatar {
-  width:38px;
-  height:38px;
-  border-radius:50%;
-  background:#e8ecff;
-  color:var(--blue);
-  display:grid;
-  place-items:center;
-  font-weight:700;
-  font-size:22px;
-  overflow:hidden;
-  flex-shrink:0;
-}
-
-.avatar img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
-
-.layout {
-  max-width:1250px;
-  margin:30px auto;
-  padding:0 22px;
-  display:grid;
-  grid-template-columns:245px minmax(0,1fr);
-  gap:25px;
+.app {
+  min-height: 100vh;
+  display: flex;
 }
 
 .sidebar {
-  display:flex;
-  flex-direction:column;
-  gap:17px;
+  width: 250px;
+  background: var(--navy);
+  color: white;
+  padding: 26px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.panel {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:20px;
+.logo {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
-.profile {
-  display:flex;
-  gap:12px;
-  align-items:center;
+.logo span {
+  color: #80a7ff;
 }
 
-.profile-icon {
-  width:48px;
-  height:48px;
-  border-radius:15px;
-  background:#edf0ff;
-  display:grid;
-  place-items:center;
-  font-size:24px;
-  overflow:hidden;
-  flex-shrink:0;
+.sidebar-sub {
+  color: #aab9cd;
+  font-size: 12px;
+  margin-top: 4px;
 }
 
-.profile-icon img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
+.nav-title {
+  color: #9eb0c8;
+  font-size: 11px;
+  margin: 8px 0;
+  letter-spacing: 1px;
 }
 
-.profile h3 {
-  margin:0 0 5px;
-  font-size:15px;
+.nav-btn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #dce6f5;
+  text-align: left;
+  padding: 13px 12px;
+  border-radius: 10px;
+  margin-bottom: 5px;
 }
 
-.profile p {
-  margin:0;
-  color:var(--muted);
-  font-size:12px;
+.nav-btn.active {
+  background: #2c4160;
+  color: white;
 }
 
-.side-title {
-  font-size:12px;
-  color:var(--muted);
-  font-weight:700;
-  margin-bottom:13px;
+.nav-btn:hover {
+  background: #263b58;
 }
 
-.nav-item {
-  padding:11px 12px;
-  border-radius:11px;
-  margin:5px 0;
-  color:#647089;
-  font-size:14px;
-  display:flex;
-  gap:10px;
-  align-items:center;
-  cursor:pointer;
+.sidebar-bottom {
+  margin-top: auto;
+  font-size: 12px;
+  color: #aab9cd;
+  line-height: 1.7;
 }
-
-.nav-item.active {
-  background:#eef1ff;
-  color:var(--blue);
-  font-weight:700;
-}
-
-.goal-head {
-  display:flex;
-  justify-content:space-between;
-  font-size:13px;
-}
-
-.progress {
-  height:8px;
-  background:#edf0f6;
-  border-radius:99px;
-  margin:12px 0;
-  overflow:hidden;
-}
-
-.progress-bar {
-  width:0%;
-  height:100%;
-  background:var(--blue);
-  border-radius:99px;
-  transition:width .3s;
-}
-
-.goal-foot {
-  font-size:12px;
-  color:var(--muted);
-}
-
-/* Character settings */
-
-.character-panel h3 {
-  margin:0 0 16px;
-  font-size:15px;
-}
-
-.character-group {
-  margin-bottom:18px;
-}
-
-.character-label {
-  font-size:12px;
-  font-weight:700;
-  color:var(--muted);
-  margin-bottom:10px;
-}
-
-.character-options {
-  display:flex;
-  gap:8px;
-  flex-wrap:wrap;
-}
-
-.character-choice {
-  border:2px solid var(--border);
-  background:white;
-  border-radius:12px;
-  padding:9px 8px;
-  min-width:64px;
-  color:var(--navy);
-  text-align:center;
-  transition:.2s;
-}
-
-.character-choice:hover {
-  border-color:#aeb8f8;
-}
-
-.character-choice.selected {
-  border-color:var(--blue);
-  background:#f0f2ff;
-}
-
-.character-face {
-  font-size:27px;
-  display:block;
-  margin-bottom:5px;
-}
-
-.character-name {
-  font-size:11px;
-}
-
-.character-preview {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:12px;
-  background:#f7f8fc;
-  border-radius:13px;
-  margin-top:10px;
-}
-
-.character-preview img,
-.preview-emoji {
-  width:55px;
-  height:55px;
-  border-radius:50%;
-  object-fit:cover;
-  display:grid;
-  place-items:center;
-  font-size:30px;
-  background:#e9edff;
-  flex-shrink:0;
-  overflow:hidden;
-}
-
-.character-preview strong {
-  font-size:13px;
-}
-
-.character-preview p {
-  font-size:11px;
-  color:var(--muted);
-  margin:4px 0 0;
-}
-
-.character-upload {
-  display:inline-block;
-  padding:10px 12px;
-  background:#eef1ff;
-  color:var(--blue);
-  border-radius:9px;
-  font-size:12px;
-  font-weight:700;
-  cursor:pointer;
-}
-
-.character-upload:hover {
-  background:#e3e7ff;
-}
-
-.character-upload input {
-  display:none;
-}
-
-.character-note {
-  font-size:11px;
-  color:var(--muted);
-  line-height:1.5;
-  margin-top:8px;
-}
-
-.remove-photo {
-  border:0;
-  background:transparent;
-  color:#a05b5b;
-  font-size:11px;
-  padding:7px 0;
-  display:none;
-}
-
-/* Main area */
 
 .main {
-  min-width:0;
+  flex: 1;
+  min-width: 0;
+  padding: 28px;
 }
 
-.welcome {
-  background:linear-gradient(120deg,#263b70,#5368e8);
-  color:white;
-  border-radius:22px;
-  padding:28px 30px;
-  margin-bottom:22px;
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
 }
 
-.welcome .eyebrow {
-  font-size:12px;
-  color:#d9e2ff;
-  letter-spacing:1px;
+.topbar h1 {
+  font-size: 25px;
+  margin: 0;
 }
 
-.welcome h1 {
-  font-size:26px;
-  margin:12px 0 8px;
+.topbar p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 6px 0 0;
 }
 
-.welcome p {
-  color:#e3e9ff;
-  margin:0;
-  font-size:14px;
-  line-height:1.6;
+.user-chip {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 8px 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
 }
 
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-  margin-bottom:22px;
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
 }
 
-.stat {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:18px;
+.left-column, .right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
-.stat-label {
-  color:var(--muted);
-  font-size:12px;
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
 }
 
-.stat-value {
-  font-size:23px;
-  font-weight:800;
-  margin:8px 0 4px;
+.hero {
+  background: linear-gradient(135deg, #1c3454, #3568e8);
+  color: white;
+  padding: 25px;
+  border-radius: 18px;
 }
 
-.stat-note {
-  font-size:12px;
-  color:var(--green);
+.hero h2 {
+  font-size: 22px;
+  margin: 0 0 8px;
 }
 
-.lesson {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:20px;
-  overflow:hidden;
+.hero p {
+  color: #dce8ff;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
 }
 
-.lesson-head {
-  padding:22px 24px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
+.hero-tag {
+  display: inline-block;
+  font-size: 11px;
+  background: rgba(255,255,255,.15);
+  border-radius: 20px;
+  padding: 5px 9px;
+  margin-bottom: 12px;
 }
 
-.lesson-head h2 {
-  margin:0;
-  font-size:18px;
+.section-title {
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0 0 15px;
 }
 
-.lesson-head p {
-  margin:6px 0 0;
-  color:var(--muted);
-  font-size:13px;
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 13px 0 7px;
+  color: #53637a;
 }
 
-.badge {
-  background:#edf0ff;
-  color:var(--blue);
-  padding:7px 10px;
-  border-radius:99px;
-  font-size:12px;
-  font-weight:700;
+select, input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 11px;
+  background: white;
+  color: var(--text);
 }
 
-.controls {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:18px;
-  padding:20px 24px;
+select:focus, textarea:focus {
+  outline: 2px solid #b7cbff;
+  border-color: var(--blue);
 }
 
-.control-label {
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:9px;
-  font-weight:700;
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.options {
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
+.scenario-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  background: white;
+  text-align: left;
+  transition: .15s;
 }
 
-.option {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:9px;
-  padding:9px 11px;
-  font-size:12px;
-  color:#68748b;
+.scenario-card:hover {
+  border-color: #9bb6ff;
+  transform: translateY(-1px);
 }
 
-.option.selected {
-  border-color:var(--blue);
-  background:#f0f2ff;
-  color:var(--blue);
-  font-weight:700;
+.scenario-card.selected {
+  background: var(--blue-light);
+  border: 1.5px solid var(--blue);
 }
 
-/* Conversation */
-
-.chat {
-  padding:20px 24px;
-  min-height:220px;
-  max-height:550px;
-  overflow-y:auto;
-  background:#fcfcfe;
+.scenario-icon {
+  font-size: 22px;
+  margin-bottom: 7px;
 }
 
-.chat-label {
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:16px;
+.scenario-name {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.scenario-desc {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+
+.setting-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.primary-btn {
+  width: 100%;
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 13px;
+  font-weight: 700;
+  margin-top: 16px;
+}
+
+.primary-btn:hover { background: #2454d4; }
+
+.secondary-btn {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  color: var(--text);
+}
+
+.chat-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.chat-header {
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.partner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf1ff;
+  font-size: 23px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.partner-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.partner-role {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.chat-status {
+  font-size: 11px;
+  color: var(--green);
+}
+
+.chat-body {
+  padding: 20px;
+  min-height: 330px;
+  max-height: 520px;
+  overflow-y: auto;
+  background: #fafbfd;
 }
 
 .message {
-  display:flex;
-  gap:10px;
-  margin-bottom:16px;
-  align-items:flex-end;
+  display: flex;
+  gap: 9px;
+  margin-bottom: 18px;
+  align-items: flex-start;
 }
 
-.bot-icon,
-.user-chat-avatar {
-  width:38px;
-  height:38px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  flex-shrink:0;
-  font-size:22px;
-  background:#e9edff;
-  overflow:hidden;
+.message.user {
+  justify-content: flex-end;
 }
 
-.user-chat-avatar {
-  background:#edf0ff;
+.message-content {
+  max-width: 82%;
 }
 
-.user-chat-avatar img,
-.bot-icon img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
+.message-name {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.message.user .message-name {
+  text-align: right;
 }
 
 .bubble {
-  max-width:90%;
-  background:white;
-  border:1px solid var(--border);
-  padding:13px 15px;
-  border-radius:4px 15px 15px 15px;
-  font-size:14px;
-  line-height:1.65;
-  overflow-wrap:anywhere;
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.user-message {
-  justify-content:flex-end;
+.message.partner .bubble {
+  background: white;
+  border: 1px solid var(--border);
+  border-top-left-radius: 4px;
 }
 
-.user-message .bubble {
-  background:var(--blue);
-  color:white;
-  border:0;
-  border-radius:15px 4px 15px 15px;
-}
-
-.input-area {
-  padding:18px 24px;
-  border-top:1px solid var(--border);
-}
-
-textarea {
-  width:100%;
-  min-height:90px;
-  resize:vertical;
-  padding:14px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  outline:none;
-}
-
-textarea:focus {
-  border-color:var(--blue);
-}
-
-.input-bottom {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-top:12px;
-}
-
-.input-hint {
-  font-size:12px;
-  color:var(--muted);
-}
-
-.primary {
-  border:0;
-  border-radius:11px;
-  background:var(--blue);
-  color:white;
-  padding:12px 18px;
-  font-weight:700;
-}
-
-.primary:hover {
-  filter:brightness(.95);
-}
-
-.primary:disabled {
-  opacity:.55;
-  cursor:not-allowed;
+.message.user .bubble {
+  background: var(--blue);
+  color: white;
+  border-top-right-radius: 4px;
 }
 
 .feedback {
-  display:none;
-  margin:0 24px 20px;
-  padding:18px;
-  background:#f0faf5;
-  border:1px solid #d7f0e4;
-  border-radius:15px;
-  font-size:14px;
-  line-height:1.7;
+  background: #fff;
+  border: 1px solid #dce7ff;
+  border-radius: 12px;
+  margin: 0 0 20px 45px;
+  padding: 15px;
+  font-size: 13px;
+  line-height: 1.65;
 }
 
-.feedback h3 {
-  margin:0 0 10px;
-  color:#21815c;
-  font-size:15px;
+.feedback-title {
+  font-weight: 800;
+  color: var(--blue);
+  margin-bottom: 10px;
 }
 
-.feedback strong {
-  color:var(--navy);
+.feedback-row {
+  margin: 8px 0;
 }
 
-.feedback p {
-  margin:8px 0;
+.feedback-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 3px;
 }
 
-.feedback-section {
-  padding:11px 13px;
-  background:white;
-  border-radius:10px;
-  margin:10px 0;
+.corrected {
+  color: #16734a;
+  font-weight: 600;
 }
 
-.status-message {
-  font-size:13px;
-  color:var(--muted);
-  margin-top:10px;
+.feedback-tip {
+  background: #f1f6ff;
+  padding: 9px 11px;
+  border-radius: 8px;
+  margin-top: 10px;
 }
 
-.footer {
-  text-align:center;
-  color:#a1a8b7;
-  font-size:12px;
-  padding:30px;
+.chat-input-area {
+  padding: 15px 20px;
+  border-top: 1px solid var(--border);
+  background: white;
 }
 
-@media(max-width:850px) {
-  .layout {
-    grid-template-columns:1fr;
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.chat-input {
+  flex: 1;
+  min-height: 48px;
+  max-height: 120px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 14px;
+}
+
+.send-btn {
+  border: 0;
+  border-radius: 10px;
+  background: var(--blue);
+  color: white;
+  padding: 0 18px;
+  font-weight: 700;
+}
+
+.send-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.input-help {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.progress-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.progress-bar {
+  background: #eef2f8;
+  height: 7px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+
+.progress-fill {
+  background: var(--blue);
+  height: 100%;
+  width: 0%;
+  transition: .3s;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-box {
+  background: #f7f9fc;
+  border-radius: 11px;
+  padding: 14px;
+}
+
+.stat-num {
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.review-item {
+  background: #f7f9fc;
+  padding: 11px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.review-item .review-en {
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.review-item .review-ko {
+  color: var(--muted);
+}
+
+.review-empty {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.avatar-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.avatar-option {
+  width: 43px;
+  height: 43px;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: 50%;
+  font-size: 22px;
+}
+
+.avatar-option.selected {
+  border: 2px solid var(--blue);
+  background: var(--blue-light);
+}
+
+.upload-label {
+  display: inline-block;
+  border: 1px dashed #a9b7cb;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+#avatarUpload { display: none; }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #14243a;
+  color: white;
+  padding: 13px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  display: none;
+  z-index: 100;
+}
+
+.loading {
+  opacity: .65;
+  pointer-events: none;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 8px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.mode-btn.active {
+  background: var(--blue-light);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.hidden { display: none !important; }
+
+@media (max-width: 1050px) {
+  .dashboard {
+    grid-template-columns: 1fr;
   }
+  .right-column {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
 
+@media (max-width: 760px) {
+  .app { flex-direction: column; }
   .sidebar {
-    display:grid;
-    grid-template-columns:1fr 1fr;
+    width: 100%;
+    padding: 14px;
   }
-
-  .sidebar .panel:first-child {
-    grid-column:1/-1;
-  }
-}
-
-@media(max-width:600px) {
-  .topbar {
-    padding:0 16px;
-  }
-
-  .layout {
-    padding:0 12px;
-    margin:18px auto;
-  }
-
-  .sidebar {
-    grid-template-columns:1fr;
-  }
-
-  .stats {
-    gap:8px;
-  }
-
-  .stat {
-    padding:13px;
-  }
-
-  .stat-value {
-    font-size:19px;
-  }
-
-  .welcome {
-    padding:22px;
-  }
-
-  .welcome h1 {
-    font-size:22px;
-  }
-
-  .controls {
-    grid-template-columns:1fr;
-    padding:18px;
-  }
-
-  .lesson-head,
-  .chat,
-  .input-area {
-    padding:17px;
-  }
-
-  .input-bottom {
-    align-items:flex-start;
-    flex-direction:column;
-  }
-
-  .primary {
-    width:100%;
-  }
-
-  .feedback {
-    margin:0 12px 16px;
-  }
+  .sidebar-bottom { display: none; }
+  .main { padding: 15px; }
+  .topbar h1 { font-size: 21px; }
+  .right-column { display: flex; }
+  .scenario-grid { grid-template-columns: 1fr 1fr; }
+  .setting-row { grid-template-columns: 1fr; }
+  .feedback { margin-left: 0; }
+  .chat-body { min-height: 300px; }
+  .message-content { max-width: 90%; }
 }
 </style>
 </head>
 
 <body>
+
 <div class="app">
 
-<header class="topbar">
-  <div class="logo">
-    <div class="logo-icon">✦</div>
-    <span>AI English Tutor</span>
-  </div>
-
-  <div class="top-right">
-    <span>My Learning</span>
-    <div class="avatar" id="headerAvatar">🧑🏻‍🎓</div>
-  </div>
-</header>
-
-<div class="layout">
-
   <aside class="sidebar">
-
-    <div class="panel">
-      <div class="profile">
-        <div class="profile-icon" id="profileIcon">🧑🏻‍🎓</div>
-        <div>
-          <h3>Welcome, Learner!</h3>
-          <p>Your personal English coach</p>
-        </div>
-      </div>
+    <div>
+      <div class="logo">AI <span>Business</span><br>English Tutor</div>
+      <div class="sidebar-sub">Practice real-world conversations</div>
     </div>
 
-    <!-- Character settings -->
-    <div class="panel character-panel">
-      <h3>🎨 My Characters</h3>
-
-      <div class="character-group">
-        <div class="character-label">AI ENGLISH TEACHER</div>
-
-        <div class="character-options">
-          <button class="character-choice selected"
-                  type="button" data-teacher="female">
-            <span class="character-face">👩🏻‍🏫</span>
-            <span class="character-name">Female</span>
-          </button>
-
-          <button class="character-choice"
-                  type="button" data-teacher="male">
-            <span class="character-face">👨🏻‍🏫</span>
-            <span class="character-name">Male</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="character-group">
-        <div class="character-label">MY AVATAR</div>
-
-        <div class="character-options">
-          <button class="character-choice selected"
-                  type="button" data-avatar="student">
-            <span class="character-face">🧑🏻‍🎓</span>
-            <span class="character-name">Student</span>
-          </button>
-
-          <button class="character-choice"
-                  type="button" data-avatar="casual">
-            <span class="character-face">👨🏻</span>
-            <span class="character-name">Casual</span>
-          </button>
-
-          <button class="character-choice"
-                  type="button" data-avatar="creative">
-            <span class="character-face">👨🏻‍💻</span>
-            <span class="character-name">Creative</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="character-preview">
-        <div id="myAvatarPreview" class="preview-emoji">🧑🏻‍🎓</div>
-        <div>
-          <strong>My Character</strong>
-          <p>Your personal learning avatar</p>
-        </div>
-      </div>
-
-      <div style="margin-top:12px;">
-        <label class="character-upload">
-          📷 Upload My Photo
-          <input type="file" id="avatarUpload" accept="image/*">
-        </label>
-
-        <button class="remove-photo" id="removePhotoButton"
-                type="button">
-          Remove uploaded photo
-        </button>
-
-        <div class="character-note">
-          Upload a photo to use as your personal avatar.
-          Your photo is stored in this browser.
-        </div>
-      </div>
+    <div>
+      <div class="nav-title">LEARNING</div>
+      <button class="nav-btn active" id="navBusiness">💼 Business English</button>
+      <button class="nav-btn" id="navDaily">🌎 Daily English</button>
     </div>
 
-    <div class="panel">
-      <div class="side-title">LEARNING MENU</div>
-      <div class="nav-item active">✦ &nbsp; Practice English</div>
-      <div class="nav-item">📖 &nbsp; Vocabulary</div>
-      <div class="nav-item" id="reviewMenu">🎯 &nbsp; Review Mistakes</div>
-      <div class="nav-item">📊 &nbsp; My Progress</div>
+    <div>
+      <div class="nav-title">MY LEARNING</div>
+      <button class="nav-btn" id="navReview">📝 My Review</button>
+      <button class="nav-btn" id="navSettings">⚙️ Settings</button>
     </div>
 
-    <div class="panel">
-      <div class="side-title">DAILY GOAL</div>
-
-      <div class="goal-head">
-        <span>Today's practice</span>
-        <strong id="goalText">0 / 10 min</strong>
-      </div>
-
-      <div class="progress">
-        <div class="progress-bar" id="goalBar"></div>
-      </div>
-
-      <div class="goal-foot">Keep practicing every day! 🌱</div>
+    <div class="sidebar-bottom">
+      AI-powered personalized English learning<br>
+      Practice · Feedback · Review
     </div>
-
   </aside>
 
   <main class="main">
 
-    <section class="welcome">
-      <div class="eyebrow">YOUR PERSONAL AI LANGUAGE COACH</div>
-      <h1>Let's make English a habit. ✨</h1>
-      <p>
-        Practice a little every day. Learn from your mistakes.<br>
-        Become more confident, one conversation at a time.
-      </p>
-    </section>
-
-    <section class="stats">
-
-      <div class="stat">
-        <div class="stat-label">🔥 Practice streak</div>
-        <div class="stat-value">1 day</div>
-        <div class="stat-note">Keep it going!</div>
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Business English</h1>
+        <p id="pageSubtitle">실제 비즈니스 상황을 영어로 연습하세요.</p>
       </div>
-
-      <div class="stat">
-        <div class="stat-label">📚 Words practiced</div>
-        <div class="stat-value" id="wordCount">0</div>
-        <div class="stat-note">Start learning today</div>
+      <div class="user-chip">
+        <span id="topAvatar">👨‍💼</span>
+        <span>My Learning</span>
       </div>
+    </div>
 
-      <div class="stat">
-        <div class="stat-label">💬 Conversations</div>
-        <div class="stat-value" id="chatCount">0</div>
-        <div class="stat-note">Every practice counts</div>
-      </div>
+    <div class="dashboard">
 
-    </section>
+      <div class="left-column">
 
-    <section class="lesson">
-
-      <div class="lesson-head">
-        <div>
-          <h2>English Conversation</h2>
-          <p>Choose your level and practice mode</p>
-        </div>
-
-        <span class="badge">LIVE AI PRACTICE</span>
-      </div>
-
-      <div class="controls">
-
-        <div>
-          <div class="control-label">YOUR LEVEL</div>
-
-          <div class="options" id="levels">
-            <button class="option selected" data-level="Beginner">Beginner</button>
-            <button class="option" data-level="Intermediate">Intermediate</button>
-            <button class="option" data-level="Advanced">Advanced</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="control-label">PRACTICE MODE</div>
-
-          <div class="options" id="modes">
-            <button class="option selected" data-mode="Daily">Daily</button>
-            <button class="option" data-mode="Business">Business</button>
-            <button class="option" data-mode="Free Talk">Free Talk</button>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="chat" id="chat">
-        <div class="chat-label">YOUR CONVERSATION</div>
-
-        <div class="message">
-          <div class="bot-icon" id="openingBotIcon">👩🏻‍🏫</div>
-
-          <div class="bubble" id="opening">
-            Hi! I'm your AI English tutor. 😊<br>
-            Let's start with an easy question:<br>
-            <strong>What did you do today?</strong>
-          </div>
-        </div>
-      </div>
-
-      <div class="input-area">
-        <textarea id="answer"
-          placeholder="Type your answer in English..."></textarea>
-
-        <div class="input-bottom">
-          <span class="input-hint">
-            Write naturally. Mistakes are part of learning!
-          </span>
-
-          <button class="primary" id="sendButton"
-                  onclick="submitAnswer()">
-            Send & Get Feedback →
-          </button>
-        </div>
-
-        <div class="status-message" id="statusMessage"></div>
-      </div>
-
-      <div class="feedback" id="feedback">
-        <h3>✦ AI Tutor Feedback</h3>
-        <div id="feedbackContent"></div>
-      </div>
-
-    </section>
-
-    <section class="panel" id="reviewSection"
-             style="margin-top:22px;">
-
-      <div style="display:flex;justify-content:space-between;
-                  align-items:center;gap:10px;flex-wrap:wrap;">
-
-        <div>
-          <h2 style="margin:0 0 6px;">🎯 Review Mistakes</h2>
-          <p style="margin:0;color:#7d879a;font-size:13px;">
-            Review the sentences you saved during practice.
+        <section class="hero">
+          <div class="hero-tag">AI ROLE-PLAY TRAINING</div>
+          <h2 id="heroTitle">Let's practice business English.</h2>
+          <p id="heroDescription">
+            해외 파트너와의 미팅, 프레젠테이션, 협상 등
+            실제 업무 상황을 AI와 연습해 보세요.
           </p>
-        </div>
+        </section>
 
-        <span class="badge" id="reviewCount">0 SAVED</span>
+        <section class="card" id="scenarioSection">
+          <h3 class="section-title">Select a Scenario</h3>
+          <div class="scenario-grid" id="scenarioGrid"></div>
+        </section>
+
+        <section class="card" id="settingsCard">
+          <h3 class="section-title">AI Partner & Learning Settings</h3>
+
+          <div class="setting-row">
+            <div>
+              <label class="label">English Level</label>
+              <select id="levelSelect">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate" selected>Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="label">AI Partner Gender</label>
+              <select id="genderSelect">
+                <option value="female">Female</option>
+                <option value="male">Male</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <label class="label">Partner Personality</label>
+              <select id="personalitySelect">
+                <option value="Professional, friendly, and realistic">Professional & Friendly</option>
+                <option value="Direct, fast-paced, and demanding">Direct & Challenging</option>
+                <option value="Patient, collaborative, and supportive">Patient & Supportive</option>
+                <option value="Careful, skeptical, and analytical">Skeptical & Analytical</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="label">English Style</label>
+              <select id="accentSelect">
+                <option value="American English">American English</option>
+                <option value="Canadian English">Canadian English</option>
+                <option value="British English">British English</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="primary-btn" id="startScenarioBtn">
+            Start / Restart Scenario
+          </button>
+        </section>
+
+        <section class="card" id="avatarCard">
+          <h3 class="section-title">My Character</h3>
+          <div class="avatar-options" id="avatarOptions">
+            <button class="avatar-option selected" data-avatar="👨‍💼">👨‍💼</button>
+            <button class="avatar-option" data-avatar="👩‍💼">👩‍💼</button>
+            <button class="avatar-option" data-avatar="🧑‍💼">🧑‍💼</button>
+            <button class="avatar-option" data-avatar="👨">👨</button>
+            <button class="avatar-option" data-avatar="👩">👩</button>
+            <button class="avatar-option" data-avatar="🧑">🧑</button>
+          </div>
+
+          <label class="upload-label" for="avatarUpload">
+            📷 Upload my photo
+          </label>
+          <input type="file" id="avatarUpload" accept="image/*">
+          <button class="secondary-btn" id="removeAvatarBtn" style="margin-left:8px">
+            Remove photo
+          </button>
+        </section>
+
+        <section class="card chat-card">
+          <div class="chat-header">
+            <div class="partner">
+              <div class="avatar" id="partnerAvatar">👩‍💼</div>
+              <div>
+                <div class="partner-name" id="partnerName">AI Business Partner</div>
+                <div class="partner-role" id="partnerRole">Global Licensing Director</div>
+              </div>
+            </div>
+            <div class="chat-status" id="chatStatus">● Ready</div>
+          </div>
+
+          <div class="chat-body" id="chatBody"></div>
+
+          <div class="chat-input-area">
+            <div class="input-row">
+              <textarea
+                class="chat-input"
+                id="answerInput"
+                placeholder="Type your response in English..."
+                rows="1"
+              ></textarea>
+              <button class="send-btn" id="sendBtn">Send ↗</button>
+            </div>
+            <div class="input-help">
+              영어로 답변해 주세요. Enter = Send / Shift + Enter = New line
+            </div>
+          </div>
+        </section>
+
       </div>
 
-      <div id="reviewList" style="margin-top:18px;"></div>
-    </section>
+      <div class="right-column">
+
+        <section class="card progress-card">
+          <h3 class="section-title">Today's Learning</h3>
+
+          <div>
+            <div class="progress-item">
+              <span>Conversation Turns</span>
+              <span id="turnCount">0</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="turnProgress"></div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-num" id="totalSessions">0</div>
+              <div class="stat-label">Sessions</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="totalTurns">0</div>
+              <div class="stat-label">Total Turns</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 class="section-title">My Weaknesses</h3>
+          <div class="review-list" id="reviewList">
+            <div class="review-empty">
+              아직 저장된 복습 항목이 없습니다.<br>
+              대화 중 중요한 표현을 복습에 저장해 보세요.
+            </div>
+          </div>
+        </section>
+
+        <section class="card" id="reviewCard">
+          <h3 class="section-title">Review Practice</h3>
+          <p style="font-size:12px;color:var(--muted);line-height:1.6">
+            저장된 표현들을 확인하고 반복해서 연습할 수 있습니다.
+          </p>
+          <button class="secondary-btn" id="reviewPracticeBtn" style="width:100%">
+            Review My Expressions
+          </button>
+        </section>
+
+      </div>
+
+    </div>
 
   </main>
-</div>
-
-<footer class="footer">
-  AI English Tutor · Practice every day, improve for life.
-</footer>
 
 </div>
+
+<div class="toast" id="toast"></div>
 
 <script>
+/* =========================================
+   AI ENGLISH TUTOR
+========================================= */
+
 const API_URL =
   "https://ai-english-tutor-api.nineman99.workers.dev/analyze";
 
-const STORAGE_KEY = "aiEnglishTutor_v3";
+const STORAGE_KEY = "aiEnglishTutor_business_v1";
 
-let selectedLevel = "Beginner";
-let selectedMode = "Daily";
+const scenarios = [
+  {
+    id: "conference_call",
+    icon: "💻",
+    name: "Conference Call",
+    desc: "해외 파트너와 미팅 및 사업 기회 논의",
+    role: "Global Licensing Director",
+    context: "An international conference call with a global licensing partner. Discuss opportunities in the Korean market.",
+    opening: "Hi, it's great to connect with you today. I understand you're working on some exciting opportunities in Korea. Before we get started, could you briefly introduce yourself and tell me what you'd like to discuss today?",
+    daily: false
+  },
+  {
+    id: "presentation",
+    icon: "📊",
+    name: "Presentation",
+    desc: "사업 제안 및 아이디어 발표",
+    role: "Business Development Executive",
+    context: "The learner is presenting a new business opportunity to international executives. The partner listens and asks realistic questions.",
+    opening: "Thanks for joining today. We're looking forward to hearing your proposal. Could you start by giving us a brief overview of your idea?",
+    daily: false
+  },
+  {
+    id: "negotiation",
+    icon: "🤝",
+    name: "Negotiation",
+    desc: "계약 조건, 로열티, 가격 협상",
+    role: "Licensing Negotiation Partner",
+    context: "A business negotiation about licensing terms, royalty rates, commercial expectations, and possible compromises.",
+    opening: "Thanks for joining. We've reviewed the proposal, and we'd like to discuss a few points, particularly the commercial terms. How would you like to approach the discussion?",
+    daily: false
+  },
+  {
+    id: "project_meeting",
+    icon: "📅",
+    name: "Project Meeting",
+    desc: "일정, 진행 상황, 업무 분담",
+    role: "International Project Manager",
+    context: "An international project meeting. Discuss progress, timelines, responsibilities, risks, and next steps.",
+    opening: "Hi everyone. Let's get started. Could you give us a quick update on the current status of the project?",
+    daily: false
+  },
+  {
+    id: "problem_solving",
+    icon: "⚡",
+    name: "Problem Solving",
+    desc: "문제 발생 및 해결책 논의",
+    role: "Business Partner",
+    context: "A business problem has occurred. The partner wants to understand the issue and work collaboratively toward a solution.",
+    opening: "Thanks for joining on short notice. We have an issue that we'd like to discuss with you. There seems to be a delay in the current project. Can you help us understand what happened?",
+    daily: false
+  },
+  {
+    id: "networking",
+    icon: "🌐",
+    name: "Networking",
+    desc: "첫 만남, Small Talk, 관계 형성",
+    role: "International Business Executive",
+    context: "Meeting an international business contact at an industry event. Start with natural small talk and build a professional relationship.",
+    opening: "Hi, nice to meet you. I believe this is your first time attending this event. How are you finding it so far?",
+    daily: false
+  },
+  {
+    id: "airport",
+    icon: "✈️",
+    name: "Airport",
+    desc: "공항 체크인 및 여행 상황",
+    role: "Airport Staff",
+    context: "Airport check-in and travel conversation practice.",
+    opening: "Good morning. Where are you flying today, and may I see your passport?",
+    daily: true
+  },
+  {
+    id: "restaurant",
+    icon: "🍽️",
+    name: "Restaurant",
+    desc: "식당 예약, 주문, 요청",
+    role: "Restaurant Server",
+    context: "A realistic restaurant dining situation.",
+    opening: "Good evening. Welcome to our restaurant. Do you have a reservation?",
+    daily: true
+  },
+  {
+    id: "hotel",
+    icon: "🏨",
+    name: "Hotel",
+    desc: "체크인 및 호텔 서비스",
+    role: "Hotel Receptionist",
+    context: "Hotel check-in, requests, and handling issues.",
+    opening: "Welcome to our hotel. Do you have a reservation with us?",
+    daily: true
+  },
+  {
+    id: "shopping",
+    icon: "🛍️",
+    name: "Shopping",
+    desc: "쇼핑, 사이즈, 반품, 교환",
+    role: "Store Assistant",
+    context: "Shopping for clothing and handling questions or exchanges.",
+    opening: "Hi there! Welcome. Is there anything specific you're looking for today?",
+    daily: true
+  }
+];
 
-let selectedTeacher = "female";
-let selectedAvatar = "student";
+/* =========================================
+   STATE
+========================================= */
+
+let selectedScenario = scenarios[0];
+let currentMode = "Business";
+let conversationHistory = [];
+let currentAvatar = "👨‍💼";
 let uploadedAvatar = "";
-
-const avatarCharacters = {
-  student: "🧑🏻‍🎓",
-  casual: "👨🏻",
-  creative: "👨🏻‍💻"
-};
-
-const teacherCharacters = {
-  female: "👩🏻‍🏫",
-  male: "👨🏻‍🏫"
-};
-
-let conversations = 0;
-let words = 0;
-let history = [];
 let reviewItems = [];
-let lastSubmittedAnswer = "";
-let lastAnalysis = null;
-let isLoading = false;
-let practiceMinutes = 0;
+let turnCount = 0;
+let totalSessions = 0;
+let totalTurns = 0;
+let isBusy = false;
 
-function safeText(text) {
-  return String(text ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[character]));
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    currentAvatar = saved.currentAvatar || "👨‍💼";
+    uploadedAvatar = saved.uploadedAvatar || "";
+    reviewItems = saved.reviewItems || [];
+    totalSessions = saved.totalSessions || 0;
+    totalTurns = saved.totalTurns || 0;
+    currentMode = saved.currentMode || "Business";
+
+    if (saved.level) {
+      document.getElementById("levelSelect").value = saved.level;
+    }
+
+    if (saved.gender) {
+      document.getElementById("genderSelect").value = saved.gender;
+    }
+
+    if (saved.personality) {
+      document.getElementById("personalitySelect").value = saved.personality;
+    }
+
+    if (saved.accent) {
+      document.getElementById("accentSelect").value = saved.accent;
+    }
+
+    if (saved.scenarioId) {
+      selectedScenario =
+        scenarios.find(s => s.id === saved.scenarioId) || scenarios[0];
+    }
+
+  } catch (e) {
+    console.error("Load error", e);
+  }
 }
 
-function saveData() {
-  const data = {
-    selectedLevel,
-    selectedMode,
-    selectedTeacher,
-    selectedAvatar,
+function saveState() {
+  const state = {
+    currentAvatar,
     uploadedAvatar,
-    conversations,
-    words,
-    history,
     reviewItems,
-    practiceMinutes
+    totalSessions,
+    totalTurns,
+    currentMode,
+    scenarioId: selectedScenario.id,
+    level: document.getElementById("levelSelect").value,
+    gender: document.getElementById("genderSelect").value,
+    personality: document.getElementById("personalitySelect").value,
+    accent: document.getElementById("accentSelect").value
   };
 
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (error) {
-    console.error("Could not save data:", error);
-    alert("Browser storage is full. Please use a smaller photo.");
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn("Storage limit reached", e);
+    showToast("저장 공간이 부족할 수 있습니다. 사진 크기를 줄여 주세요.");
   }
 }
 
-function updateCharacters() {
-  // Teacher buttons
-  document.querySelectorAll("[data-teacher]").forEach(button => {
-    button.classList.toggle(
-      "selected",
-      button.dataset.teacher === selectedTeacher
-    );
+/* =========================================
+   DOM
+========================================= */
+
+const scenarioGrid = document.getElementById("scenarioGrid");
+const chatBody = document.getElementById("chatBody");
+const answerInput = document.getElementById("answerInput");
+const sendBtn = document.getElementById("sendBtn");
+const chatStatus = document.getElementById("chatStatus");
+const partnerAvatar = document.getElementById("partnerAvatar");
+
+/* =========================================
+   SCENARIOS
+========================================= */
+
+function renderScenarios() {
+  scenarioGrid.innerHTML = "";
+
+  const list = currentMode === "Business"
+    ? scenarios.filter(s => !s.daily)
+    : scenarios.filter(s => s.daily);
+
+  list.forEach(scenario => {
+    const button = document.createElement("button");
+    button.className =
+      "scenario-card" +
+      (selectedScenario.id === scenario.id ? " selected" : "");
+
+    button.innerHTML = `
+      <div class="scenario-icon">${scenario.icon}</div>
+      <div class="scenario-name">${scenario.name}</div>
+      <div class="scenario-desc">${scenario.desc}</div>
+    `;
+
+    button.addEventListener("click", () => {
+      selectedScenario = scenario;
+      renderScenarios();
+      updatePartner();
+      saveState();
+    });
+
+    scenarioGrid.appendChild(button);
   });
-
-  // Avatar buttons
-  document.querySelectorAll("[data-avatar]").forEach(button => {
-    button.classList.toggle(
-      "selected",
-      button.dataset.avatar === selectedAvatar && !uploadedAvatar
-    );
-  });
-
-  // My avatar preview
-  const preview = document.getElementById("myAvatarPreview");
-
-  preview.innerHTML = "";
-
-  if (uploadedAvatar) {
-    const img = document.createElement("img");
-    img.src = uploadedAvatar;
-    img.alt = "My avatar";
-    preview.appendChild(img);
-  } else {
-    preview.textContent =
-      avatarCharacters[selectedAvatar] || "🧑🏻‍🎓";
-  }
-
-  // Header avatar
-  const headerAvatar = document.getElementById("headerAvatar");
-
-  headerAvatar.innerHTML = "";
-
-  if (uploadedAvatar) {
-    const img = document.createElement("img");
-    img.src = uploadedAvatar;
-    img.alt = "My avatar";
-    headerAvatar.appendChild(img);
-  } else {
-    headerAvatar.textContent =
-      avatarCharacters[selectedAvatar] || "🧑🏻‍🎓";
-  }
-
-  // Sidebar profile avatar
-  const profileIcon = document.getElementById("profileIcon");
-
-  profileIcon.innerHTML = "";
-
-  if (uploadedAvatar) {
-    const img = document.createElement("img");
-    img.src = uploadedAvatar;
-    img.alt = "My avatar";
-    profileIcon.appendChild(img);
-  } else {
-    profileIcon.textContent =
-      avatarCharacters[selectedAvatar] || "🧑🏻‍🎓";
-  }
-
-  // Teacher icons in chat
-  document.querySelectorAll(".bot-icon").forEach(icon => {
-    icon.textContent =
-      teacherCharacters[selectedTeacher] || "👩🏻‍🏫";
-  });
-
-  const openingIcon = document.getElementById("openingBotIcon");
-
-  if (openingIcon) {
-    openingIcon.textContent =
-      teacherCharacters[selectedTeacher] || "👩🏻‍🏫";
-  }
-
-  document.getElementById("removePhotoButton").style.display =
-    uploadedAvatar ? "inline-block" : "none";
 }
 
-function updateGoal() {
-  const minutes = Math.min(practiceMinutes, 10);
+function updatePartner() {
+  const isMale = document.getElementById("genderSelect").value === "male";
 
-  document.getElementById("goalText").textContent =
-    `${minutes} / 10 min`;
+  partnerAvatar.innerHTML = uploadedAvatar && currentMode === "Daily"
+    ? `<img src="${uploadedAvatar}" alt="AI Partner">`
+    : (isMale ? "👨‍💼" : "👩‍💼");
 
-  document.getElementById("goalBar").style.width =
-    `${minutes * 10}%`;
+  document.getElementById("partnerName").textContent =
+    currentMode === "Business" ? "AI Business Partner" : "AI Conversation Partner";
+
+  document.getElementById("partnerRole").textContent = selectedScenario.role;
 }
 
-function updateOpening() {
-  let question = "What did you do today?";
+/* =========================================
+   CHAT
+========================================= */
 
-  if (selectedMode === "Business") {
-    question =
-      "How do you usually introduce yourself in a business meeting?";
+function addMessage(role, content) {
+  const wrap = document.createElement("div");
+  wrap.className = `message ${role}`;
+
+  if (role === "partner") {
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.innerHTML = partnerAvatar.innerHTML;
+    wrap.appendChild(avatar);
   }
 
-  if (selectedMode === "Free Talk") {
-    question = "What topic would you like to talk about today?";
-  }
+  const contentDiv = document.createElement("div");
+  contentDiv.className = "message-content";
 
-  document.getElementById("opening").innerHTML =
-    `Hi! I'm your AI English tutor. 😊<br>
-     Level: <strong>${safeText(selectedLevel)}</strong>
-     · Mode: <strong>${safeText(selectedMode)}</strong><br>
-     <strong>${safeText(question)}</strong>`;
-}
-
-function addUserMessage(text) {
-  const chat = document.getElementById("chat");
-  const message = document.createElement("div");
-
-  message.className = "message user-message";
+  const name = document.createElement("div");
+  name.className = "message-name";
+  name.textContent = role === "user"
+    ? "You"
+    : selectedScenario.role;
 
   const bubble = document.createElement("div");
   bubble.className = "bubble";
-  bubble.textContent = text;
+  bubble.textContent = content;
 
-  const avatar = document.createElement("div");
-  avatar.className = "user-chat-avatar";
+  contentDiv.appendChild(name);
+  contentDiv.appendChild(bubble);
+  wrap.appendChild(contentDiv);
 
-  if (uploadedAvatar) {
-    const img = document.createElement("img");
-    img.src = uploadedAvatar;
-    img.alt = "My avatar";
-    avatar.appendChild(img);
-  } else {
-    avatar.textContent =
-      avatarCharacters[selectedAvatar] || "🧑🏻‍🎓";
-  }
-
-  message.appendChild(bubble);
-  message.appendChild(avatar);
-
-  chat.appendChild(message);
-  chat.scrollTop = chat.scrollHeight;
+  chatBody.appendChild(wrap);
+  chatBody.scrollTop = chatBody.scrollHeight;
 }
 
-function addBotMessage(text) {
-  const chat = document.getElementById("chat");
-  const message = document.createElement("div");
+function addFeedback(analysis) {
+  const box = document.createElement("div");
+  box.className = "feedback";
 
-  message.className = "message";
-
-  const icon = document.createElement("div");
-  icon.className = "bot-icon";
-  icon.textContent =
-    teacherCharacters[selectedTeacher] || "👩🏻‍🏫";
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.innerHTML = safeText(text).replace(/\n/g, "<br>");
-
-  message.appendChild(icon);
-  message.appendChild(bubble);
-
-  chat.appendChild(message);
-  chat.scrollTop = chat.scrollHeight;
-}
-
-function getWeaknessHistory() {
-  return history
-    .filter(item => item.errorType)
-    .slice(-10)
-    .map(item => ({
-      errorType: item.errorType,
-      explanation: item.explanation || ""
-    }));
-}
-
-function renderFeedback(analysis) {
-  const content = document.getElementById("feedbackContent");
-
-  const original = analysis.original || lastSubmittedAnswer;
-  const corrected = analysis.corrected || original;
-  const explanation = analysis.explanation || "Keep practicing!";
+  const explanation = analysis.explanation || "좋습니다. 계속 대화를 이어가 보세요.";
+  const corrected = analysis.corrected || analysis.original || "";
   const better = analysis.betterExpression || "";
-  const errorType = analysis.errorType || "";
+  const tip = analysis.conversationTip || "";
   const errorDetails = analysis.errorDetails || "";
-  const nextQuestion = analysis.nextQuestion || "";
-  const isCorrect = analysis.isCorrect === true;
+  const errorType = analysis.errorType || "";
 
-  content.innerHTML = `
-    <div class="feedback-section">
-      <p><strong>Your sentence</strong></p>
-      <p>${safeText(original)}</p>
+  box.innerHTML = `
+    <div class="feedback-title">✍️ AI English Feedback</div>
+
+    <div class="feedback-row">
+      <div class="feedback-label">Your sentence</div>
+      <div>${escapeHTML(analysis.original || "")}</div>
     </div>
 
-    <div class="feedback-section">
-      <p><strong>✏️ Corrected sentence</strong></p>
-      <p style="color:#21815c;font-weight:700;">
-        ${safeText(corrected)}
-      </p>
+    <div class="feedback-row">
+      <div class="feedback-label">Corrected sentence</div>
+      <div class="corrected">${escapeHTML(corrected)}</div>
     </div>
 
-    <div class="feedback-section">
-      <p><strong>📘 Explanation</strong></p>
-      <p>${safeText(explanation)}</p>
+    <div class="feedback-row">
+      <div class="feedback-label">Explanation</div>
+      <div>${escapeHTML(explanation)}</div>
     </div>
 
-    ${errorType ? `
-      <div class="feedback-section">
-        <p><strong>🔍 Error category</strong></p>
-        <p>${safeText(errorType)}</p>
-        ${errorDetails ? `<p>${safeText(errorDetails)}</p>` : ""}
-      </div>
-    ` : ""}
+    ${
+      errorDetails
+        ? `<div class="feedback-row">
+             <div class="feedback-label">${escapeHTML(errorType)}</div>
+             <div>${escapeHTML(errorDetails)}</div>
+           </div>`
+        : ""
+    }
 
-    ${better ? `
-      <div class="feedback-section">
-        <p><strong>🌟 More natural expression</strong></p>
-        <p>${safeText(better)}</p>
-      </div>
-    ` : ""}
+    ${
+      better
+        ? `<div class="feedback-row">
+             <div class="feedback-label">More natural business expression</div>
+             <div class="corrected">${escapeHTML(better)}</div>
+           </div>`
+        : ""
+    }
 
-    <p>
-      ${isCorrect
-        ? "✅ Great! Your sentence is correct."
-        : "🌱 Good effort! Let's learn from this sentence."}
-    </p>
+    ${
+      tip
+        ? `<div class="feedback-tip">
+             💡 <strong>Business Tip</strong><br>${escapeHTML(tip)}
+           </div>`
+        : ""
+    }
 
-    <button class="primary" id="saveReviewButton">
-      📌 Save for Review
+    <button class="secondary-btn save-review-btn" style="margin-top:10px">
+      ➕ Save for Review
     </button>
   `;
 
-  document.getElementById("feedback").style.display = "block";
+  const saveBtn = box.querySelector(".save-review-btn");
 
-  document.getElementById("saveReviewButton").addEventListener(
-    "click",
-    saveForReview
-  );
+  saveBtn.addEventListener("click", () => {
+    const item = {
+      original: analysis.original || "",
+      corrected: corrected,
+      better: better,
+      explanation: explanation,
+      date: new Date().toLocaleDateString()
+    };
 
-  if (nextQuestion) {
-    addBotMessage(nextQuestion);
-  }
+    reviewItems.unshift(item);
+    reviewItems = reviewItems.slice(0, 50);
+
+    saveState();
+    renderReviewList();
+    showToast("복습 목록에 저장했습니다.");
+    saveBtn.textContent = "✓ Saved";
+    saveBtn.disabled = true;
+  });
+
+  chatBody.appendChild(box);
+  chatBody.scrollTop = chatBody.scrollHeight;
 }
 
+/* =========================================
+   SEND ANSWER
+========================================= */
+
 async function submitAnswer() {
-  if (isLoading) return;
+  if (isBusy) return;
 
-  const input = document.getElementById("answer");
-  const answer = input.value.trim();
+  const sentence = answerInput.value.trim();
+  if (!sentence) return;
 
-  if (!answer) {
-    alert("Please type your answer first.");
-    input.focus();
-    return;
-  }
+  isBusy = true;
+  sendBtn.disabled = true;
+  chatStatus.textContent = "● AI is responding...";
+  chatStatus.style.color = "#d97706";
 
-  lastSubmittedAnswer = answer;
+  addMessage("user", sentence);
 
-  const sendButton = document.getElementById("sendButton");
-  const status = document.getElementById("statusMessage");
+  answerInput.value = "";
 
-  isLoading = true;
-  sendButton.disabled = true;
-  sendButton.textContent = "AI is thinking...";
-  status.textContent = "Analyzing your English sentence...";
+  const historyForAPI = conversationHistory.slice(-12);
+
+  conversationHistory.push({
+    role: "user",
+    content: sentence
+  });
+
+  chatBody.scrollTop = chatBody.scrollHeight;
 
   try {
+    const payload = {
+      sentence,
+      level: document.getElementById("levelSelect").value,
+      mode: currentMode,
+      scenarioId: selectedScenario.id,
+      scenarioName: selectedScenario.name,
+      scenarioContext: selectedScenario.context,
+      conversationHistory: historyForAPI,
+      partnerRole: selectedScenario.role,
+      partnerPersonality: document.getElementById("personalitySelect").value,
+      partnerAccent: document.getElementById("accentSelect").value,
+      teacherGender: document.getElementById("genderSelect").value,
+      weaknessHistory: reviewItems.slice(0, 10)
+    };
+
     const response = await fetch(API_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        sentence: answer,
-        level: selectedLevel,
-        mode: selectedMode,
-        weaknessHistory: getWeaknessHistory()
-      })
+      body: JSON.stringify(payload)
     });
 
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      throw new Error(
-        result.error || result.message ||
-        `Server error (${response.status})`
-      );
+      throw new Error(result.details || result.error || "API error");
     }
 
     const analysis = result.analysis;
 
-    if (!analysis || typeof analysis !== "object") {
-      throw new Error("The AI response format was not recognized.");
-    }
+    // Partner reply
+    addMessage("partner", analysis.reply);
 
-    lastAnalysis = analysis;
-
-    addUserMessage(answer);
-
-    const wordCount = answer.split(/\s+/).filter(Boolean).length;
-
-    words += wordCount;
-    conversations++;
-    practiceMinutes++;
-
-    history.push({
-      text: answer,
-      level: selectedLevel,
-      mode: selectedMode,
-      date: new Date().toISOString(),
-      wordCount,
-      errorType: analysis.errorType || "",
-      explanation: analysis.explanation || "",
-      corrected: analysis.corrected || answer
+    conversationHistory.push({
+      role: "assistant",
+      content: analysis.reply
     });
 
-    document.getElementById("chatCount").textContent = conversations;
-    document.getElementById("wordCount").textContent = words;
+    // English feedback
+    addFeedback(analysis);
 
-    const reply = analysis.reply ||
-      analysis.explanation ||
-      "Great effort! Let's keep practicing.";
+    turnCount++;
+    totalTurns++;
 
-    addBotMessage(reply);
-    renderFeedback(analysis);
-
-    input.value = "";
-    status.textContent = "AI analysis completed successfully!";
-
-    updateGoal();
-    saveData();
+    updateProgress();
+    saveState();
 
   } catch (error) {
-    console.error("AI analysis error:", error);
+    console.error(error);
 
-    status.textContent = "AI analysis failed. Please try again.";
-
-    alert(
-      "AI 분석에 실패했어.\n\n" +
-      error.message +
-      "\n\n잠시 후 다시 시도해 줘."
+    addMessage(
+      "partner",
+      "Sorry, I couldn't process that response right now. Please try again."
     );
 
-  } finally {
-    isLoading = false;
-    sendButton.disabled = false;
-    sendButton.textContent = "Send & Get Feedback →";
+    showToast("AI 응답 오류: " + error.message);
   }
+
+  isBusy = false;
+  sendBtn.disabled = false;
+  chatStatus.textContent = "● Ready";
+  chatStatus.style.color = "#16a36a";
+  answerInput.focus();
 }
 
-function saveForReview() {
-  if (!lastSubmittedAnswer || !lastAnalysis) return;
+/* =========================================
+   START / RESET SCENARIO
+========================================= */
 
-  const alreadySaved = reviewItems.some(
-    item =>
-      item.text.trim().toLowerCase() ===
-      lastSubmittedAnswer.trim().toLowerCase()
-  );
+function startScenario() {
+  conversationHistory = [];
+  turnCount = 0;
 
-  if (alreadySaved) {
-    alert("This sentence is already in your review list.");
-    return;
-  }
+  chatBody.innerHTML = "";
 
-  reviewItems.unshift({
-    id: Date.now(),
-    text: lastSubmittedAnswer,
-    corrected: lastAnalysis.corrected || lastSubmittedAnswer,
-    explanation: lastAnalysis.explanation || "",
-    errorType: lastAnalysis.errorType || "",
-    level: selectedLevel,
-    mode: selectedMode,
-    date: new Date().toISOString(),
-    reviewed: false
+  updatePartner();
+
+  const opening = selectedScenario.opening;
+
+  addMessage("partner", opening);
+
+  conversationHistory.push({
+    role: "assistant",
+    content: opening
   });
 
-  saveData();
-  renderReviews();
+  updateProgress();
+  saveState();
 
-  alert("Saved to your review list!");
+  showToast("새로운 시나리오를 시작합니다.");
 }
 
-function renderReviews() {
+function updateProgress() {
+  document.getElementById("turnCount").textContent = turnCount;
+  document.getElementById("turnProgress").style.width =
+    Math.min(turnCount * 10, 100) + "%";
+
+  document.getElementById("totalSessions").textContent = totalSessions;
+  document.getElementById("totalTurns").textContent = totalTurns;
+}
+
+/* =========================================
+   REVIEW
+========================================= */
+
+function renderReviewList() {
   const list = document.getElementById("reviewList");
-  const count = document.getElementById("reviewCount");
 
-  count.textContent = `${reviewItems.length} SAVED`;
-
-  if (reviewItems.length === 0) {
+  if (!reviewItems.length) {
     list.innerHTML = `
-      <div style="padding:20px;background:#f7f8fc;
-                  border-radius:13px;color:#7d879a;font-size:14px;">
-        No saved sentences yet. During practice, click
-        <strong>Save for Review</strong> to add a sentence here.
+      <div class="review-empty">
+        아직 저장된 복습 항목이 없습니다.<br>
+        대화 중 중요한 표현을 복습에 저장해 보세요.
       </div>
     `;
     return;
   }
 
-  list.innerHTML = reviewItems.map(item => `
-    <div style="border:1px solid #e7eaf1;border-radius:13px;
-                padding:16px;margin-bottom:12px;">
+  list.innerHTML = "";
 
-      <div style="font-size:14px;line-height:1.6;margin-bottom:10px;">
-        <strong>Original:</strong><br>
-        ${safeText(item.text)}
-      </div>
+  reviewItems.slice(0, 5).forEach(item => {
+    const div = document.createElement("div");
+    div.className = "review-item";
 
-      <div style="font-size:14px;line-height:1.6;
-                  margin-bottom:10px;color:#21815c;">
-        <strong>Corrected:</strong><br>
-        ${safeText(item.corrected || item.text)}
-      </div>
-
-      ${item.explanation ? `
-        <div style="font-size:13px;line-height:1.6;
-                    margin-bottom:10px;color:#647089;">
-          ${safeText(item.explanation)}
-        </div>
-      ` : ""}
-
-      <div style="font-size:12px;color:#7d879a;margin-bottom:12px;">
-        ${safeText(item.level)} · ${safeText(item.mode)}
-        · ${new Date(item.date).toLocaleDateString()}
-      </div>
-
+    div.innerHTML = `
+      <div class="review-en">${escapeHTML(item.corrected || item.original)}</div>
       ${
-        item.reviewed
-        ? `<span style="color:#2b9b72;font-weight:700;">✓ Reviewed</span>
-           <button class="option"
-             onclick="toggleReviewed(${item.id})">Practice again</button>`
-        : `<button class="primary"
-             onclick="toggleReviewed(${item.id})">Mark as Reviewed</button>`
+        item.better
+          ? `<div class="review-en" style="color:#16734a">${escapeHTML(item.better)}</div>`
+          : ""
       }
-    </div>
-  `).join("");
+      <div class="review-ko">${escapeHTML(item.explanation || "")}</div>
+    `;
+
+    list.appendChild(div);
+  });
 }
 
-function toggleReviewed(id) {
-  const item = reviewItems.find(item => item.id === id);
-
-  if (!item) return;
-
-  item.reviewed = !item.reviewed;
-
-  saveData();
-  renderReviews();
-}
-
-function loadData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-
-  if (saved) {
-    try {
-      const data = JSON.parse(saved);
-
-      selectedLevel = data.selectedLevel || "Beginner";
-      selectedMode = data.selectedMode || "Daily";
-
-      selectedTeacher = data.selectedTeacher || "female";
-      selectedAvatar = data.selectedAvatar || "student";
-      uploadedAvatar = data.uploadedAvatar || "";
-
-      conversations = data.conversations || 0;
-      words = data.words || 0;
-      history = data.history || [];
-      reviewItems = data.reviewItems || [];
-      practiceMinutes = data.practiceMinutes || 0;
-
-      document.getElementById("chatCount").textContent = conversations;
-      document.getElementById("wordCount").textContent = words;
-
-      document.querySelectorAll("#levels .option").forEach(button => {
-        button.classList.toggle(
-          "selected",
-          button.dataset.level === selectedLevel
-        );
-      });
-
-      document.querySelectorAll("#modes .option").forEach(button => {
-        button.classList.toggle(
-          "selected",
-          button.dataset.mode === selectedMode
-        );
-      });
-
-      updateOpening();
-
-      history.forEach(item => {
-        addUserMessage(item.text);
-      });
-
-    } catch (error) {
-      console.error("Could not load saved learning data.", error);
-    }
+function practiceReview() {
+  if (!reviewItems.length) {
+    showToast("아직 복습할 표현이 없습니다.");
+    return;
   }
 
-  updateGoal();
-  renderReviews();
-  updateCharacters();
+  const reviewText = reviewItems
+    .slice(0, 5)
+    .map((item, i) => `${i + 1}. ${item.corrected || item.original}`)
+    .join("\n");
+
+  alert("Review these expressions:\n\n" + reviewText);
 }
 
-// Teacher selection
-document.querySelectorAll("[data-teacher]").forEach(button => {
-  button.addEventListener("click", () => {
-    selectedTeacher = button.dataset.teacher;
-    updateCharacters();
-    saveData();
-  });
-});
+/* =========================================
+   MODES
+========================================= */
 
-// Avatar selection
-document.querySelectorAll("[data-avatar]").forEach(button => {
+function setMode(mode) {
+  currentMode = mode;
+
+  if (mode === "Business") {
+    selectedScenario = scenarios.find(s => s.id === "conference_call");
+    document.getElementById("pageTitle").textContent = "Business English";
+    document.getElementById("pageSubtitle").textContent =
+      "실제 비즈니스 상황을 영어로 연습하세요.";
+    document.getElementById("heroTitle").textContent =
+      "Let's practice business English.";
+    document.getElementById("heroDescription").textContent =
+      "해외 파트너와의 미팅, 프레젠테이션, 협상 등 실제 업무 상황을 AI와 연습해 보세요.";
+    document.getElementById("navBusiness").classList.add("active");
+    document.getElementById("navDaily").classList.remove("active");
+  } else {
+    selectedScenario = scenarios.find(s => s.id === "airport");
+    document.getElementById("pageTitle").textContent = "Daily English";
+    document.getElementById("pageSubtitle").textContent =
+      "일상 생활 속 영어 상황을 연습하세요.";
+    document.getElementById("heroTitle").textContent =
+      "Let's practice everyday English.";
+    document.getElementById("heroDescription").textContent =
+      "공항, 식당, 호텔, 쇼핑 등 다양한 일상 상황을 AI와 연습해 보세요.";
+    document.getElementById("navBusiness").classList.remove("active");
+    document.getElementById("navDaily").classList.add("active");
+  }
+
+  renderScenarios();
+  updatePartner();
+  startScenario();
+  saveState();
+}
+
+/* =========================================
+   AVATAR
+========================================= */
+
+function renderAvatar() {
+  const avatar = document.getElementById("topAvatar");
+
+  if (uploadedAvatar) {
+    avatar.innerHTML = `<img src="${uploadedAvatar}" style="width:28px;height:28px;border-radius:50%;object-fit:cover">`;
+  } else {
+    avatar.textContent = currentAvatar;
+  }
+
+  document.querySelectorAll(".avatar-option").forEach(button => {
+    button.classList.toggle(
+      "selected",
+      button.dataset.avatar === currentAvatar && !uploadedAvatar
+    );
+  });
+}
+
+document.querySelectorAll(".avatar-option").forEach(button => {
   button.addEventListener("click", () => {
-    selectedAvatar = button.dataset.avatar;
+    currentAvatar = button.dataset.avatar;
     uploadedAvatar = "";
-
-    updateCharacters();
-    saveData();
-
-    document.getElementById("avatarUpload").value = "";
+    renderAvatar();
+    saveState();
   });
 });
 
-// Photo upload
-document.getElementById("avatarUpload").addEventListener(
-  "change",
-  event => {
-    const file = event.target.files[0];
+document.getElementById("avatarUpload").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
 
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-      alert("Please select an image file.");
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      alert("Please choose a photo smaller than 10 MB.");
-      event.target.value = "";
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const image = new Image();
-
-      image.onload = () => {
-        const canvas = document.createElement("canvas");
-        const size = 256;
-
-        canvas.width = size;
-        canvas.height = size;
-
-        const ctx = canvas.getContext("2d");
-
-        const scale = Math.max(
-          size / image.width,
-          size / image.height
-        );
-
-        const width = image.width * scale;
-        const height = image.height * scale;
-
-        ctx.drawImage(
-          image,
-          (size - width) / 2,
-          (size - height) / 2,
-          width,
-          height
-        );
-
-        uploadedAvatar = canvas.toDataURL("image/jpeg", 0.75);
-
-        updateCharacters();
-        saveData();
-
-        alert("Your photo has been registered as your avatar!");
-      };
-
-      image.onerror = () => {
-        alert("Could not read this image. Please try another photo.");
-      };
-
-      image.src = reader.result;
-    };
-
-    reader.onerror = () => {
-      alert("Could not upload this photo. Please try again.");
-    };
-
-    reader.readAsDataURL(file);
+  if (!file.type.startsWith("image/")) {
+    showToast("이미지 파일을 선택해 주세요.");
+    return;
   }
-);
 
-// Remove uploaded photo
-document.getElementById("removePhotoButton").addEventListener(
-  "click",
-  () => {
-    uploadedAvatar = "";
-    selectedAvatar = "student";
-
-    document.getElementById("avatarUpload").value = "";
-
-    updateCharacters();
-    saveData();
+  if (file.size > 2 * 1024 * 1024) {
+    showToast("2MB 이하의 사진을 선택해 주세요.");
+    return;
   }
-);
 
-// Level selection
-document.querySelectorAll("#levels .option").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("#levels .option")
-      .forEach(b => b.classList.remove("selected"));
+  const reader = new FileReader();
 
-    button.classList.add("selected");
-    selectedLevel = button.dataset.level;
+  reader.onload = () => {
+    uploadedAvatar = reader.result;
+    renderAvatar();
+    saveState();
+    showToast("캐릭터 사진을 설정했습니다.");
+  };
 
-    updateOpening();
-    saveData();
-  });
+  reader.readAsDataURL(file);
 });
 
-// Practice mode selection
-document.querySelectorAll("#modes .option").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("#modes .option")
-      .forEach(b => b.classList.remove("selected"));
-
-    button.classList.add("selected");
-    selectedMode = button.dataset.mode;
-
-    updateOpening();
-    saveData();
-  });
+document.getElementById("removeAvatarBtn").addEventListener("click", () => {
+  uploadedAvatar = "";
+  renderAvatar();
+  saveState();
+  showToast("사진을 제거했습니다.");
 });
 
-// Review menu
-document.getElementById("reviewMenu").addEventListener("click", () => {
-  document.getElementById("reviewSection").scrollIntoView({
-    behavior:"smooth"
-  });
+/* =========================================
+   EVENTS
+========================================= */
+
+sendBtn.addEventListener("click", submitAnswer);
+
+answerInput.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    submitAnswer();
+  }
 });
 
-// Start app
-loadData();
+document.getElementById("startScenarioBtn")
+  .addEventListener("click", () => {
+    totalSessions++;
+    startScenario();
+    updateProgress();
+    saveState();
+  });
+
+document.getElementById("navBusiness")
+  .addEventListener("click", () => setMode("Business"));
+
+document.getElementById("navDaily")
+  .addEventListener("click", () => setMode("Daily"));
+
+document.getElementById("navReview")
+  .addEventListener("click", () => {
+    document.getElementById("reviewCard").scrollIntoView({
+      behavior: "smooth"
+    });
+  });
+
+document.getElementById("navSettings")
+  .addEventListener("click", () => {
+    document.getElementById("settingsCard").scrollIntoView({
+      behavior: "smooth"
+    });
+  });
+
+document.getElementById("reviewPracticeBtn")
+  .addEventListener("click", practiceReview);
+
+document.getElementById("genderSelect")
+  .addEventListener("change", () => {
+    updatePartner();
+    saveState();
+  });
+
+document.getElementById("levelSelect")
+  .addEventListener("change", saveState);
+
+document.getElementById("personalitySelect")
+  .addEventListener("change", saveState);
+
+document.getElementById("accentSelect")
+  .addEventListener("change", saveState);
+
+/* =========================================
+   UTILITIES
+========================================= */
+
+function escapeHTML(value) {
+  return String(value || "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+
+  setTimeout(() => {
+    toast.style.display = "none";
+  }, 3000);
+}
+
+/* =========================================
+   INITIALIZE
+========================================= */
+
+loadState();
+
+renderScenarios();
+renderAvatar();
+renderReviewList();
+updatePartner();
+
+if (currentMode === "Daily") {
+  setMode("Daily");
+} else {
+  setMode("Business");
+}
+
+updateProgress();
+
 </script>
 
 </body>
