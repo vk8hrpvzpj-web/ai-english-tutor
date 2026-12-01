@@ -56,11 +56,12 @@ display:grid;place-items:center;font-weight:700;}
 .nav-item {
   padding:11px 12px;border-radius:11px;margin:5px 0;color:#647089;
   font-size:14px;display:flex;gap:10px;align-items:center;
+  cursor:pointer;
 }
 .nav-item.active {background:#eef1ff;color:var(--blue);font-weight:700;}
 .goal-head {display:flex;justify-content:space-between;font-size:13px;}
 .progress {height:8px;background:#edf0f6;border-radius:99px;margin:12px 0;overflow:hidden;}
-.progress-bar {width:30%;height:100%;background:var(--blue);border-radius:99px;}
+.progress-bar {width:0%;height:100%;background:var(--blue);border-radius:99px;transition:width .3s;}
 .goal-foot {font-size:12px;color:var(--muted);}
 .main {min-width:0;}
 .welcome {
@@ -104,6 +105,7 @@ display:grid;place-items:center;font-weight:700;}
   max-width:90%;background:white;border:1px solid var(--border);
   padding:13px 15px;border-radius:4px 15px 15px 15px;
   font-size:14px;line-height:1.65;
+  overflow-wrap:anywhere;
 }
 .user-message {justify-content:flex-end;}
 .user-message .bubble {
@@ -122,6 +124,7 @@ textarea:focus {border-color:var(--blue);}
   padding:12px 18px;font-weight:700;
 }
 .primary:hover {filter:brightness(.95);}
+.primary:disabled {opacity:.55;cursor:not-allowed;}
 .feedback {
   display:none;margin:0 24px 20px;padding:18px;
   background:#f0faf5;border:1px solid #d7f0e4;border-radius:15px;
@@ -129,6 +132,11 @@ textarea:focus {border-color:var(--blue);}
 }
 .feedback h3 {margin:0 0 10px;color:#21815c;font-size:15px;}
 .feedback strong {color:var(--navy);}
+.feedback p {margin:8px 0;}
+.feedback-section {
+  padding:11px 13px;background:white;border-radius:10px;margin:10px 0;
+}
+.status-message {font-size:13px;color:var(--muted);margin-top:10px;}
 .footer {text-align:center;color:#a1a8b7;font-size:12px;padding:30px;}
 @media(max-width:850px){
   .layout{grid-template-columns:1fr;}
@@ -187,9 +195,12 @@ textarea:focus {border-color:var(--blue);}
 
     <div class="panel">
       <div class="side-title">DAILY GOAL</div>
-      <div class="goal-head"><span>Today's practice</span><strong>3 / 10 min</strong></div>
-      <div class="progress"><div class="progress-bar"></div></div>
-      <div class="goal-foot">You're off to a great start! 🌱</div>
+      <div class="goal-head">
+        <span>Today's practice</span>
+        <strong id="goalText">0 / 10 min</strong>
+      </div>
+      <div class="progress"><div class="progress-bar" id="goalBar"></div></div>
+      <div class="goal-foot">Keep practicing every day! 🌱</div>
     </div>
   </aside>
 
@@ -225,7 +236,7 @@ textarea:focus {border-color:var(--blue);}
           <h2>English Conversation</h2>
           <p>Choose your level and practice mode</p>
         </div>
-        <span class="badge">LIVE PRACTICE</span>
+        <span class="badge">LIVE AI PRACTICE</span>
       </div>
 
       <div class="controls">
@@ -253,7 +264,8 @@ textarea:focus {border-color:var(--blue);}
           <div class="bot-icon">✦</div>
           <div class="bubble" id="opening">
             Hi! I'm your AI English tutor. 😊<br>
-            Let's start with an easy question:<br><strong>What did you do today?</strong>
+            Let's start with an easy question:<br>
+            <strong>What did you do today?</strong>
           </div>
         </div>
       </div>
@@ -262,26 +274,31 @@ textarea:focus {border-color:var(--blue);}
         <textarea id="answer" placeholder="Type your answer in English..."></textarea>
         <div class="input-bottom">
           <span class="input-hint">Write naturally. Mistakes are part of learning!</span>
-          <button class="primary" onclick="submitAnswer()">Send & Get Feedback →</button>
+          <button class="primary" id="sendButton" onclick="submitAnswer()">
+            Send & Get Feedback →
+          </button>
         </div>
+        <div class="status-message" id="statusMessage"></div>
       </div>
 
       <div class="feedback" id="feedback">
-        <h3>✦ Tutor Feedback</h3>
+        <h3>✦ AI Tutor Feedback</h3>
         <div id="feedbackContent"></div>
       </div>
+    </section>
+
     <section class="panel" id="reviewSection" style="margin-top:22px;">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-    <div>
-      <h2 style="margin:0 0 6px;">🎯 Review Mistakes</h2>
-      <p style="margin:0;color:#7d879a;font-size:13px;">
-        Review the sentences you saved during practice.
-      </p>
-    </div>
-    <span class="badge" id="reviewCount">0 SAVED</span>
-  </div>
-  <div id="reviewList" style="margin-top:18px;"></div>
-</section>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0 0 6px;">🎯 Review Mistakes</h2>
+          <p style="margin:0;color:#7d879a;font-size:13px;">
+            Review the sentences you saved during practice.
+          </p>
+        </div>
+        <span class="badge" id="reviewCount">0 SAVED</span>
+      </div>
+      <div id="reviewList" style="margin-top:18px;"></div>
+    </section>
   </main>
 </div>
 
@@ -289,6 +306,7 @@ textarea:focus {border-color:var(--blue);}
 </div>
 
 <script>
+const API_URL = "https://ai-english-tutor-api.nineman99.workers.dev/analyze";
 const STORAGE_KEY = "aiEnglishTutor_v3";
 
 let selectedLevel = "Beginner";
@@ -298,9 +316,12 @@ let words = 0;
 let history = [];
 let reviewItems = [];
 let lastSubmittedAnswer = "";
+let lastAnalysis = null;
+let isLoading = false;
+let practiceMinutes = 0;
 
 function safeText(text) {
-  return String(text).replace(/[&<>"']/g, character => ({
+  return String(text ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
@@ -316,9 +337,18 @@ function saveData() {
     conversations,
     words,
     history,
-    reviewItems
+    reviewItems,
+    practiceMinutes
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function updateGoal() {
+  const minutes = Math.min(practiceMinutes, 10);
+  document.getElementById("goalText").textContent =
+    `${minutes} / 10 min`;
+  document.getElementById("goalBar").style.width =
+    `${minutes * 10}%`;
 }
 
 function updateOpening() {
@@ -333,9 +363,9 @@ function updateOpening() {
   }
 
   document.getElementById("opening").innerHTML =
-    `Hi! I'm your English tutor. 😊<br>
+    `Hi! I'm your AI English tutor. 😊<br>
      Level: <strong>${safeText(selectedLevel)}</strong> · Mode: <strong>${safeText(selectedMode)}</strong><br>
-     <strong>${question}</strong>`;
+     <strong>${safeText(question)}</strong>`;
 }
 
 function addUserMessage(text) {
@@ -347,74 +377,100 @@ function addUserMessage(text) {
   chat.appendChild(message);
 }
 
-function loadData() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+function addBotMessage(text) {
+  const chat = document.getElementById("chat");
+  const message = document.createElement("div");
 
-  if (saved) {
-    try {
-      const data = JSON.parse(saved);
-
-      selectedLevel = data.selectedLevel || "Beginner";
-      selectedMode = data.selectedMode || "Daily";
-      conversations = data.conversations || 0;
-      words = data.words || 0;
-      history = data.history || [];
-      reviewItems = data.reviewItems || [];
-
-      document.getElementById("chatCount").textContent = conversations;
-      document.getElementById("wordCount").textContent = words;
-
-      document.querySelectorAll("#levels .option").forEach(button => {
-        button.classList.toggle(
-          "selected",
-          button.dataset.level === selectedLevel
-        );
-      });
-
-      document.querySelectorAll("#modes .option").forEach(button => {
-        button.classList.toggle(
-          "selected",
-          button.dataset.mode === selectedMode
-        );
-      });
-
-      updateOpening();
-
-      history.forEach(item => addUserMessage(item.text));
-
-    } catch (error) {
-      console.error("Could not load saved learning data.", error);
-    }
-  }
-
-  renderReviews();
+  message.className = "message";
+  message.innerHTML = `
+    <div class="bot-icon">✦</div>
+    <div class="bubble">${safeText(text).replace(/\n/g, "<br>")}</div>
+  `;
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
 }
 
-document.querySelectorAll("#levels .option").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("#levels .option")
-      .forEach(b => b.classList.remove("selected"));
+function getWeaknessHistory() {
+  return history
+    .filter(item => item.errorType)
+    .slice(-10)
+    .map(item => ({
+      errorType: item.errorType,
+      explanation: item.explanation || ""
+    }));
+}
 
-    button.classList.add("selected");
-    selectedLevel = button.dataset.level;
-    updateOpening();
-    saveData();
-  });
-});
+function renderFeedback(analysis) {
+  const content = document.getElementById("feedbackContent");
 
-document.querySelectorAll("#modes .option").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("#modes .option")
-      .forEach(b => b.classList.remove("selected"));
+  const original = analysis.original || lastSubmittedAnswer;
+  const corrected = analysis.corrected || original;
+  const explanation = analysis.explanation || "Keep practicing!";
+  const better = analysis.betterExpression || "";
+  const errorType = analysis.errorType || "";
+  const errorDetails = analysis.errorDetails || "";
+  const nextQuestion = analysis.nextQuestion || "";
+  const isCorrect = analysis.isCorrect === true;
 
-    button.classList.add("selected");
-    selectedMode = button.dataset.mode;
-    updateOpening();
-    saveData();
-  });
-});
+  content.innerHTML = `
+    <div class="feedback-section">
+      <p><strong>Your sentence</strong></p>
+      <p>${safeText(original)}</p>
+    </div>
 
-function submitAnswer() {
+    <div class="feedback-section">
+      <p><strong>✏️ Corrected sentence</strong></p>
+      <p style="color:#21815c;font-weight:700;">
+        ${safeText(corrected)}
+      </p>
+    </div>
+
+    <div class="feedback-section">
+      <p><strong>📘 Explanation</strong></p>
+      <p>${safeText(explanation)}</p>
+    </div>
+
+    ${errorType ? `
+      <div class="feedback-section">
+        <p><strong>🔍 Error category</strong></p>
+        <p>${safeText(errorType)}</p>
+        ${errorDetails ? `<p>${safeText(errorDetails)}</p>` : ""}
+      </div>
+    ` : ""}
+
+    ${better ? `
+      <div class="feedback-section">
+        <p><strong>🌟 More natural expression</strong></p>
+        <p>${safeText(better)}</p>
+      </div>
+    ` : ""}
+
+    <p>
+      ${isCorrect
+        ? "✅ Great! Your sentence is correct."
+        : "🌱 Good effort! Let's learn from this sentence."}
+    </p>
+
+    <button class="primary" id="saveReviewButton">
+      📌 Save for Review
+    </button>
+  `;
+
+  document.getElementById("feedback").style.display = "block";
+
+  document.getElementById("saveReviewButton").addEventListener(
+    "click",
+    saveForReview
+  );
+
+  if (nextQuestion) {
+    addBotMessage(nextQuestion);
+  }
+}
+
+async function submitAnswer() {
+  if (isLoading) return;
+
   const input = document.getElementById("answer");
   const answer = input.value.trim();
 
@@ -425,52 +481,99 @@ function submitAnswer() {
   }
 
   lastSubmittedAnswer = answer;
-  addUserMessage(answer);
 
-  const wordCount = answer.split(/\s+/).filter(Boolean).length;
-  words += wordCount;
-  conversations++;
+  const sendButton = document.getElementById("sendButton");
+  const status = document.getElementById("statusMessage");
 
-  history.push({
-    text: answer,
-    level: selectedLevel,
-    mode: selectedMode,
-    date: new Date().toISOString(),
-    wordCount: wordCount
-  });
+  isLoading = true;
+  sendButton.disabled = true;
+  sendButton.textContent = "AI is thinking...";
+  status.textContent = "Analyzing your English sentence...";
 
-  document.getElementById("chatCount").textContent = conversations;
-  document.getElementById("wordCount").textContent = words;
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        sentence: answer,
+        level: selectedLevel,
+        mode: selectedMode,
+        weaknessHistory: getWeaknessHistory()
+      })
+    });
 
-  let tip = "Try adding more details to make your answer more interesting.";
-  let example = "I had a busy day, but I enjoyed it.";
+    const result = await response.json();
 
-  if (selectedMode === "Business") {
-    tip = "In business conversations, concise and clear sentences are often effective.";
-    example = "I work in business development and focus on building partnerships.";
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || result.message ||
+        `Server error (${response.status})`
+      );
+    }
+
+    const analysis = result.analysis;
+
+    if (!analysis || typeof analysis !== "object") {
+      throw new Error("The AI response format was not recognized.");
+    }
+
+    lastAnalysis = analysis;
+
+    addUserMessage(answer);
+
+    const wordCount = answer.split(/\s+/).filter(Boolean).length;
+    words += wordCount;
+    conversations++;
+    practiceMinutes++;
+
+    history.push({
+      text: answer,
+      level: selectedLevel,
+      mode: selectedMode,
+      date: new Date().toISOString(),
+      wordCount,
+      errorType: analysis.errorType || "",
+      explanation: analysis.explanation || "",
+      corrected: analysis.corrected || answer
+    });
+
+    document.getElementById("chatCount").textContent = conversations;
+    document.getElementById("wordCount").textContent = words;
+
+    const reply = analysis.reply || analysis.explanation ||
+      "Great effort! Let's keep practicing.";
+
+    addBotMessage(reply);
+    renderFeedback(analysis);
+
+    input.value = "";
+    status.textContent = "AI analysis completed successfully!";
+
+    updateGoal();
+    saveData();
+
+  } catch (error) {
+    console.error("AI analysis error:", error);
+
+    status.textContent = "AI analysis failed. Please try again.";
+
+    alert(
+      "AI 분석에 실패했어.\n\n" +
+      error.message +
+      "\n\n잠시 후 다시 시도해 줘."
+    );
+
+  } finally {
+    isLoading = false;
+    sendButton.disabled = false;
+    sendButton.textContent = "Send & Get Feedback →";
   }
-
-  document.getElementById("feedbackContent").innerHTML = `
-    <p><strong>Your answer:</strong> ${safeText(answer)}</p>
-    <p><strong>Learning tip:</strong> ${tip}</p>
-    <p><strong>Example:</strong> ${example}</p>
-    <p>Great effort! Keep practicing. 🌱</p>
-    <p class="small">※ 데모 피드백입니다. 실제 AI 분석 기능은 추후 연결합니다.</p>
-    <button class="primary" onclick="saveForReview()">
-      📌 Save for Review
-    </button>
-  `;
-
-  document.getElementById("feedback").style.display = "block";
-
-  saveData();
-  input.value = "";
-  document.getElementById("chat").scrollTop =
-    document.getElementById("chat").scrollHeight;
 }
 
 function saveForReview() {
-  if (!lastSubmittedAnswer) return;
+  if (!lastSubmittedAnswer || !lastAnalysis) return;
 
   const alreadySaved = reviewItems.some(
     item => item.text.trim().toLowerCase() ===
@@ -485,6 +588,9 @@ function saveForReview() {
   reviewItems.unshift({
     id: Date.now(),
     text: lastSubmittedAnswer,
+    corrected: lastAnalysis.corrected || lastSubmittedAnswer,
+    explanation: lastAnalysis.explanation || "",
+    errorType: lastAnalysis.errorType || "",
     level: selectedLevel,
     mode: selectedMode,
     date: new Date().toISOString(),
@@ -516,12 +622,26 @@ function renderReviews() {
   list.innerHTML = reviewItems.map(item => `
     <div style="border:1px solid #e7eaf1;border-radius:13px;padding:16px;margin-bottom:12px;">
       <div style="font-size:14px;line-height:1.6;margin-bottom:10px;">
+        <strong>Original:</strong><br>
         ${safeText(item.text)}
       </div>
+
+      <div style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#21815c;">
+        <strong>Corrected:</strong><br>
+        ${safeText(item.corrected || item.text)}
+      </div>
+
+      ${item.explanation ? `
+        <div style="font-size:13px;line-height:1.6;margin-bottom:10px;color:#647089;">
+          ${safeText(item.explanation)}
+        </div>
+      ` : ""}
+
       <div style="font-size:12px;color:#7d879a;margin-bottom:12px;">
         ${safeText(item.level)} · ${safeText(item.mode)}
         · ${new Date(item.date).toLocaleDateString()}
       </div>
+
       ${
         item.reviewed
         ? `<span style="color:#2b9b72;font-weight:700;">✓ Reviewed</span>
@@ -541,6 +661,77 @@ function toggleReviewed(id) {
   renderReviews();
 }
 
+function loadData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+
+      selectedLevel = data.selectedLevel || "Beginner";
+      selectedMode = data.selectedMode || "Daily";
+      conversations = data.conversations || 0;
+      words = data.words || 0;
+      history = data.history || [];
+      reviewItems = data.reviewItems || [];
+      practiceMinutes = data.practiceMinutes || 0;
+
+      document.getElementById("chatCount").textContent = conversations;
+      document.getElementById("wordCount").textContent = words;
+
+      document.querySelectorAll("#levels .option").forEach(button => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.level === selectedLevel
+        );
+      });
+
+      document.querySelectorAll("#modes .option").forEach(button => {
+        button.classList.toggle(
+          "selected",
+          button.dataset.mode === selectedMode
+        );
+      });
+
+      updateOpening();
+
+      history.forEach(item => {
+        addUserMessage(item.text);
+      });
+
+    } catch (error) {
+      console.error("Could not load saved learning data.", error);
+    }
+  }
+
+  updateGoal();
+  renderReviews();
+}
+
+document.querySelectorAll("#levels .option").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#levels .option")
+      .forEach(b => b.classList.remove("selected"));
+
+    button.classList.add("selected");
+    selectedLevel = button.dataset.level;
+    updateOpening();
+    saveData();
+  });
+});
+
+document.querySelectorAll("#modes .option").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#modes .option")
+      .forEach(b => b.classList.remove("selected"));
+
+    button.classList.add("selected");
+    selectedMode = button.dataset.mode;
+    updateOpening();
+    saveData();
+  });
+});
+
 document.getElementById("reviewMenu").addEventListener("click", () => {
   document.getElementById("reviewSection").scrollIntoView({
     behavior: "smooth"
@@ -549,3 +740,5 @@ document.getElementById("reviewMenu").addEventListener("click", () => {
 
 loadData();
 </script>
+</body>
+</html>
