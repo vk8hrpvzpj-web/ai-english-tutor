@@ -67,10 +67,6 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 <option value="Project Discussion">Project Discussion</option>
 <option value="Networking">Networking</option>
 <option value="Problem Solving">Problem Solving</option>
-<option value="Airport">Airport</option>
-<option value="Restaurant">Restaurant</option>
-<option value="Hotel">Hotel</option>
-<option value="Shopping">Shopping</option>
 </select>
 
 <label>영어 수준</label>
@@ -131,7 +127,42 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 <script>
 const API="https://ai-english-tutor-api.nineman99.workers.dev";
 const $=id=>document.getElementById(id);
+const scenarioOptions = {
+  business: [
+    "Business Meeting",
+    "Presentation",
+    "Negotiation",
+    "Project Discussion",
+    "Networking",
+    "Problem Solving"
+  ],
+  daily: [
+    "Small Talk",
+    "Airport",
+    "Restaurant",
+    "Hotel",
+    "Shopping",
+    "Travel"
+  ]
+};
 
+function updateScenarios() {
+  const mode = $("mode").value;
+  const scenario = $("scenario");
+
+  scenario.innerHTML = "";
+
+  scenarioOptions[mode].forEach(item => {
+    const option = document.createElement("option");
+    option.value = item;
+    option.textContent = item;
+    scenario.appendChild(option);
+  });
+}
+
+$("mode").addEventListener("change", updateScenarios);
+
+updateScenarios();
 let history=[];
 let lastAI="";
 let active=false;
