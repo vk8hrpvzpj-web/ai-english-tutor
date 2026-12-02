@@ -303,13 +303,17 @@ async function askAI(userText){
   if(!response.ok)throw new Error(data.error||"API request failed");
 
   const aiText=
-   data.reply||
-   data.response||
-   data.message||
-   data.answer||
-   data.feedback?.reply||
-   data.feedback?.response||
-   (typeof data==="string"?data:"");
+   data.analysis?.reply ||
+data.analysis?.response ||
+data.analysis?.message ||
+data.analysis?.answer ||
+data.reply ||
+data.response ||
+data.message ||
+data.answer ||
+data.feedback?.reply ||
+data.feedback?.response ||
+(typeof data === "string" ? data : "")
 
   if(!aiText)throw new Error("AI 응답 내용을 찾지 못했습니다.");
 
