@@ -140,14 +140,8 @@ let speechRate=1;
 
 // 음성 녹음 관련 변수
 let mediaRecorder=null;
-let audioStream=null;
 let audioChunks=[];
-let audioContext=null;
-let analyserFrame=null;
-let recordingCallback=null;
-let listening=false;
-let speechDetected=false;
-let silenceStartedAt=0;
+let microphoneStream=null;
 let recognition=null;
 
 function addMessage(text,who="ai"){
