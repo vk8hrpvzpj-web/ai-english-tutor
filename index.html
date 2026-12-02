@@ -137,6 +137,17 @@ let paused=false;
 let listening=false;
 let busy=false;
 let speechRate=1;
+
+// 음성 녹음 관련 변수
+let mediaRecorder=null;
+let audioStream=null;
+let audioChunks=[];
+let audioContext=null;
+let analyserFrame=null;
+let recordingCallback=null;
+let listening=false;
+let speechDetected=false;
+let silenceStartedAt=0;
 let recognition=null;
 
 function addMessage(text,who="ai"){
@@ -165,39 +176,108 @@ function stopSpeaking(){
  if("speechSynthesis" in window)speechSynthesis.cancel();
 }
 
-function getSpeechRecognition(){
- return window.SpeechRecognition||window.webkitSpeechRecognition||null;
+
+let mediaRecorder = null;
+let audioChunks = [];
+let microphoneStream = null;
+
+async function listenOnce(callback) {
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("이 브라우저에서는 마이크 녹음을 지원하지 않습니다.");
+    }
+
+    $("micInfo").textContent = "마이크 연결 중...";
+    microphoneStream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    const mimeTypes = [
+      "audio/mp4",
+      "audio/webm;codecs=opus",
+      "audio/webm"
+    ];
+
+    const mimeType = mimeTypes.find(type =>
+      MediaRecorder.isTypeSupported(type)
+    );
+
+    mediaRecorder = new MediaRecorder(
+      microphoneStream,
+      mimeType ? { mimeType } : {}
+    );
+
+    audioChunks = [];
+
+    mediaRecorder.ondataavailable = event => {
+      if (event.data.size > 0) {
+        audioChunks.push(event.data);
+      }
+    };
+
+    mediaRecorder.onstop = async () => {
+      try {
+        $("micInfo").textContent = "영어 음성을 텍스트로 변환 중...";
+
+        const audioBlob = new Blob(audioChunks, {
+          type: mediaRecorder.mimeType
+        });
+
+        const extension = audioBlob.type.includes("mp4") ? "m4a" : "webm";
+
+        const formData = new FormData();
+        formData.append("file", audioBlob, "recording." + extension);
+
+        const response = await fetch(API + "/transcribe", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.details || data.error || "음성 변환 실패");
+        }
+
+        const recognizedText = (data.text || "").trim();
+
+        if (!recognizedText) {
+          throw new Error("음성을 인식하지 못했습니다. 다시 말해 주세요.");
+        }
+
+        $("micInfo").textContent = "음성 변환 완료!";
+        callback(recognizedText);
+
+      } catch (error) {
+        $("micInfo").textContent = "오류: " + error.message;
+      } finally {
+        if (microphoneStream) {
+          microphoneStream.getTracks().forEach(track => track.stop());
+          microphoneStream = null;
+        }
+      }
+    };
+
+    mediaRecorder.start();
+    listening = true;
+    $("micInfo").textContent = "🔴 녹음 중입니다. 말을 마친 후 음성 입력 버튼을 다시 눌러주세요.";
+
+  } catch (error) {
+    $("micInfo").textContent = "마이크 오류: " + error.message;
+    if (microphoneStream) {
+      microphoneStream.getTracks().forEach(track => track.stop());
+      microphoneStream = null;
+    }
+  }
 }
 
-function listenOnce(callback){
- const SR=getSpeechRecognition();
- if(!SR){
-  $("micInfo").textContent="이 브라우저는 음성 인식을 지원하지 않습니다. Chrome에서 테스트해 주세요.";
-  return;
- }
- if(recognition){
-  try{recognition.abort()}catch(e){}
- }
- recognition=new SR();
- recognition.lang="en-US";
- recognition.continuous=false;
- recognition.interimResults=false;
- recognition.onstart=()=>{listening=true};
- recognition.onresult=e=>{
-  const text=e.results[0][0].transcript;
-  listening=false;
-  callback(text);
- };
- recognition.onerror=e=>{
-  listening=false;
-  $("micInfo").textContent="음성 인식 오류: "+e.error;
-  if(driveMode&&!paused&&!busy){
-   setTimeout(()=>startListeningDrive(),1500);
+function stopListening() {
+  if (mediaRecorder && mediaRecorder.state === "recording") {
+    mediaRecorder.stop();
+    listening = false;
   }
- };
- recognition.onend=()=>{listening=false};
- try{recognition.start()}catch(e){}
 }
+
 
 function addHistory(role,text){
  history.push({role,content:text});
@@ -280,6 +360,11 @@ $("startBtn").onclick=()=>{
 };
 
 $("micBtn").onclick=()=>{
+ if (listening) {
+  stopListening();
+  return;
+ }
+
  listenOnce(text=>{
   $("answer").value=text;
  });
@@ -304,49 +389,62 @@ function startDrive(){
  });
 }
 
-$("driveStartBtn").onclick=()=>{
- if(!getSpeechRecognition()){
-  alert("음성 인식이 지원되는 Chrome 브라우저에서 먼저 테스트해 주세요.");
-  return;
+$("driveStartBtn").onclick=async()=>{
+ try {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+   throw new Error("이 브라우저에서는 마이크 녹음을 지원하지 않습니다.");
+  }
+
+  startDrive();
+ } catch(error) {
+  alert(error.message);
  }
- startDrive();
 };
 
+
 function startListeningDrive(){
- if(!active||!driveMode||paused||busy||listening)return;
- $("driveStatus").textContent="Listening... Speak now.";
+ if(!active || !driveMode || paused || busy || listening) return;
+
+ $("driveStatus").textContent = "Listening... Speak now.";
+
  listenOnce(text=>{
-  if(!active||paused)return;
-  const command=text.toLowerCase().trim();
+  if(!active || paused) return;
+
+  const command = text.toLowerCase().trim();
 
   if(command.includes("repeat")){
    speak(lastAI,()=>startListeningDrive());
    return;
   }
+
   if(command.includes("slow down")){
-   speechRate=Math.max(.7,speechRate-.15);
+   speechRate = Math.max(.7,speechRate-.15);
    speak("Okay. I'll speak more slowly.",()=>startListeningDrive());
    return;
   }
+
   if(command.includes("speed up")){
-   speechRate=Math.min(1.25,speechRate+.15);
+   speechRate = Math.min(1.25,speechRate+.15);
    speak("Okay. I'll speak a little faster.",()=>startListeningDrive());
    return;
   }
+
   if(command.includes("hint")){
    speak("Try using a complete sentence. You can start with, I think, or In my opinion.",()=>startListeningDrive());
    return;
   }
+
   if(command.includes("pause")){
    pauseDrive();
    return;
   }
-  if(command.includes("stop lesson")||command.includes("end lesson")){
+
+  if(command.includes("stop lesson") || command.includes("end lesson")){
    stopDrive();
    return;
   }
 
-  $("driveStatus").textContent="Processing your answer...";
+  $("driveStatus").textContent = "Processing your answer...";
   askAI(text);
  });
 }
