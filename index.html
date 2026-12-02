@@ -214,7 +214,9 @@ async function listenOnce(callback) {
         const audioBlob = new Blob(audioChunks, {
           type: mediaRecorder.mimeType
         });
-
+console.log("녹음 파일 형식:", audioBlob.type);
+console.log("녹음 파일 크기:", audioBlob.size);
+console.log("녹음 데이터 조각 수:", audioChunks.length);
         const extension = audioBlob.type.includes("mp4") ? "m4a" : "webm";
 
         const formData = new FormData();
