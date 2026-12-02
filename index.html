@@ -322,15 +322,16 @@ async function askAI(userText){
   const response=await fetch(API+"/analyze",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    mode:$("mode").value,
-    scenario:$("scenario").value,
+  body:JSON.stringify({
+    sentence:userText,
+    mode:$("mode").value === "daily" ? "Daily" : "Business",
+    scenarioName:$("scenario").value,
+    scenarioContext:$("scenario").value === "Small Talk"
+      ? "Casual everyday conversation about hobbies, weather, weekend plans, food, travel, and daily life. Do not discuss work, licensing, business, or meetings."
+      : "",
     level:$("level").value,
-    message:userText,
-    userMessage:userText,
-    conversationHistory:history,
-    history:history
-   })
+    conversationHistory:history
+})
   });
 
   const data=await response.json();
