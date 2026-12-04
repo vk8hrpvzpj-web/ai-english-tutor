@@ -679,7 +679,8 @@ body:JSON.stringify({
   mode:$("mode").value === "business" ? "Business" : "Daily",
   scenarioName:selectedScenario,
   scenarioContext:profile?.context || "",
-  partnerRole:profile?.role || "English conversation partner",
+  partnerName:sceneVisuals[selectedScenario]?.partner || "Alex",
+  partnerRole:sceneVisuals[selectedScenario]?.role || profile?.role || "English conversation partner",
   partnerPersonality:"Friendly, natural, helpful, and realistic",
   level:$("level").value,
   conversationHistory:history
