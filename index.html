@@ -690,17 +690,21 @@ $("endBtn").onclick=async()=>{
   });
 
   const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Summary error");
 
-  const reportData={
+if(!response.ok || !data.success)
+  throw new Error(data.error || data.details || "Summary error");
+
+const report = data.report || data.summary || data;
+
+const reportData={
    date:new Date().toLocaleString(),
    scenario:$("scenario").value,
-   summary:data.sessionSummary||"",
-   correctedSentences:data.correctedSentences||[],
-   keyExpressions:data.keyExpressions||[],
-   weaknesses:data.weaknesses||[],
-   nextFocus:data.nextFocus||"",
-   quiz:data.quiz||[]
+   summary:report.sessionSummary||report.summary||"",
+   correctedSentences:report.correctedSentences||[],
+   keyExpressions:report.keyExpressions||[],
+   weaknesses:report.weaknesses||[],
+   nextFocus:report.nextFocus||"",
+   quiz:report.quiz||[]
   };
 
   let reports=getLocal("aiTutorReports",[]);
