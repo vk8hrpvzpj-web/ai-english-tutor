@@ -127,7 +127,59 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 <script>
 const API="https://ai-english-tutor-api.nineman99.workers.dev";
 const $=id=>document.getElementById(id);
-const scenarioOptions = {
+
+const scenarioProfiles = {
+  "Small Talk": {
+    role: "A friendly person having a casual everyday conversation",
+    context: "Talk casually about hobbies, weather, weekend plans, food, family, and daily life. Never bring up work, companies, licensing, or job responsibilities."
+  },
+  "Airport": {
+    role: "An airport check-in and customer service agent",
+    context: "Role-play a realistic airport experience. Help the traveler with flight check-in, baggage allowance, seat selection, boarding passes, flight schedules, and boarding information. Ask one question at a time. Do not discuss work or the traveler's job."
+  },
+  "Restaurant": {
+    role: "A restaurant server",
+    context: "Role-play ordering food at a restaurant. Discuss menus, recommendations, reservations, allergies, drinks, and paying the bill. Do not discuss work or companies."
+  },
+  "Hotel": {
+    role: "A hotel front desk receptionist",
+    context: "Role-play checking into a hotel. Discuss reservations, room types, breakfast, facilities, checkout time, and guest requests. Do not discuss work or companies."
+  },
+  "Shopping": {
+    role: "A friendly shop assistant",
+    context: "Role-play shopping in a store. Discuss products, sizes, colors, prices, fitting rooms, and payment. Do not discuss work or companies."
+  },
+  "Travel": {
+    role: "A local travel guide",
+    context: "Talk about sightseeing, transportation, directions, local attractions, and travel plans. Do not discuss work or companies."
+  },
+  "Business Meeting": {
+    role: "A global licensing business partner",
+    context: "Discuss licensing performance, business opportunities, and partnership plans."
+  },
+  "Presentation": {
+    role: "A professional presentation audience member",
+    context: "Listen to a business presentation and ask relevant questions."
+  },
+  "Negotiation": {
+    role: "A licensing business partner negotiating a deal",
+    context: "Discuss commercial terms, licensing fees, royalties, and negotiation points."
+  },
+  "Project Discussion": {
+    role: "A project partner",
+    context: "Discuss project progress, deadlines, responsibilities, and next steps."
+  },
+  "Networking": {
+    role: "An industry professional at a networking event",
+    context: "Have a natural professional conversation about industry experience and interests."
+  },
+  "Problem Solving": {
+    role: "A business colleague",
+    context: "Discuss a business challenge and explore practical solutions."
+  }
+};
+
+ const scenarioOptions = {
   business: [
     "Business Meeting",
     "Presentation",
@@ -406,19 +458,23 @@ async function askAI(userText){
  addHistory("user",userText);
 
  try{
+  const selectedScenario = $("scenario").value;
+const profile = scenarioProfiles[selectedScenario];
   const response=await fetch(API+"/analyze",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
-  body:JSON.stringify({
-    sentence:userText,
-    mode:$("mode").value === "daily" ? "Daily" : "Business",
-    scenarioName:$("scenario").value,
-    scenarioContext:$("scenario").value === "Small Talk"
-      ? "Casual everyday conversation about hobbies, weather, weekend plans, food, travel, and daily life. Do not discuss work, licensing, business, or meetings."
-      : "",
-    level:$("level").value,
-    conversationHistory:history
+  
+body:JSON.stringify({
+  sentence:userText,
+  mode:$("mode").value === "daily" ? "Daily" : "Business",
+  scenarioName:selectedScenario,
+  scenarioContext:profile?.context || "",
+  partnerRole:profile?.role || "English conversation partner",
+  partnerPersonality:"Friendly, natural, helpful, and realistic",
+  level:$("level").value,
+  conversationHistory:history
 })
+
   });
 
   const data=await response.json();
