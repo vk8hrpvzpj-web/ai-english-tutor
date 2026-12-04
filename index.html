@@ -782,25 +782,66 @@ function escapeHTML(str){
 $("reviewBtn").onclick=()=>{
  const reviews=getLocal("aiTutorReviews",[]);
  const reports=getLocal("aiTutorReports",[]);
- let html="<h4>저장된 복습 항목: "+reviews.length+"</h4>";
 
- reviews.slice().reverse().forEach(item=>{
-  html+="<div class='card'><b>"+escapeHTML(item.type)+"</b><p>";
-  html+=escapeHTML(JSON.stringify(item.data));
-  html+="</p></div>";
+ let html="<h3>My Review</h3>";
+ html+="<p>저장된 학습 내용을 다시 확인하고 복습해 보세요.</p>";
+
+ html+="<h4>Corrected Sentences ("+
+ reviews.filter(x=>x.type==="sentence").length+
+ ")</h4>";
+
+ reviews.filter(x=>x.type==="sentence").slice().reverse().forEach(item=>{
+  const x=item.data||{};
+  html+="<div class='card'>";
+  html+="<p><b>내 문장</b></p>";
+  html+="<p>"+escapeHTML(x.original||"")+"</p>";
+  html+="<p><b>추천 문장</b></p>";
+  html+="<p>"+escapeHTML(x.corrected||"")+"</p>";
+  html+="<p><b>교정 이유</b></p>";
+  html+="<p>"+escapeHTML(x.reason||x.explanation||"")+"</p>";
+  html+="</div>";
  });
 
- html+="<h4>Session Reports: "+reports.length+"</h4>";
+ html+="<h4>Key Expressions ("+
+ reviews.filter(x=>x.type==="expression").length+
+ ")</h4>";
+
+ reviews.filter(x=>x.type==="expression").slice().reverse().forEach(item=>{
+  const x=item.data||{};
+  html+="<div class='card'>";
+  html+="<p><b>"+escapeHTML(x.expression||"")+"</b></p>";
+  html+="<p>"+escapeHTML(x.meaning||"")+"</p>";
+  html+="<p class='small'>"+escapeHTML(x.example||"")+"</p>";
+  html+="</div>";
+ });
+
+ html+="<h4>Weaknesses ("+
+ reviews.filter(x=>x.type==="weakness").length+
+ ")</h4>";
+
+ reviews.filter(x=>x.type==="weakness").slice().reverse().forEach(item=>{
+  const x=item.data||{};
+  html+="<div class='card'>";
+  html+="<p><b>"+escapeHTML(x.title||"")+"</b></p>";
+  html+="<p>"+escapeHTML(x.description||"")+"</p>";
+  html+="<p class='small'>"+escapeHTML(x.example||"")+"</p>";
+  html+="</div>";
+ });
+
+ html+="<h4>Session Reports ("+reports.length+")</h4>";
+
  reports.forEach(r=>{
-  html+="<div class='card'><b>"+escapeHTML(r.date)+"</b><p>";
-  html+=escapeHTML(r.scenario);
-  html+="</p><p>"+escapeHTML(r.summary);
-  html+="</p></div>";
+  html+="<div class='card'>";
+  html+="<p><b>"+escapeHTML(r.date||"")+"</b></p>";
+  html+="<p>"+escapeHTML(r.scenario||"")+"</p>";
+  html+="<p>"+escapeHTML(r.summary||"")+"</p>";
+  html+="</div>";
  });
 
  if(!reviews.length&&!reports.length){
   html="<p>아직 저장된 복습 내용이 없습니다. 먼저 영어 학습을 완료해 주세요.</p>";
  }
+
  $("review").innerHTML=html;
 };
 
