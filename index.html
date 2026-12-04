@@ -947,75 +947,84 @@ function getLocal(key,defaultValue=[]){
 }
 
 
+
 function buildLearningProfile(reports) {
-  const weaknessMap = {};
+  const legacyMap = {};
   const evidenceMap = {};
 
   reports.forEach((report, reportIndex) => {
 
-    // 1. 기존 약점 기록 유지
-    const weaknesses = Array.isArray(report.weaknesses)
-      ? report.weaknesses
-      : [];
-
-    weaknesses.forEach(item => {
-      const title = String(item.title || "").trim();
-      if (!title) return;
-
-      const key = title.toLowerCase();
-
-      if (!weaknessMap[key]) {
-        weaknessMap[key] = {
-          title,
-          description: item.description || "",
-          sessionsSeen: 0,
-          firstSeen: report.date || "",
-          lastSeen: report.date || "",
-          examples: [],
-          status: "기록 누적 중"
-        };
-      }
-
-      const weakness = weaknessMap[key];
-
-      weakness.sessionsSeen++;
-      weakness.lastSeen = report.date || weakness.lastSeen;
-
-      if (item.description) {
-        weakness.description = item.description;
-      }
-
-      if (
-        item.example &&
-        !weakness.examples.includes(item.example) &&
-        weakness.examples.length < 3
-      ) {
-        weakness.examples.push(item.example);
-      }
-    });
-
-    // 2. 새로운 문장별 학습 증거 분석
     const evidence = Array.isArray(report.learningEvidence)
       ? report.learningEvidence
       : [];
 
+    // 1. 과거 학습 기록 보존
+    // 새로운 학습 증거가 없는 세션만 기존 약점 목록 사용
+    if (evidence.length === 0) {
+      const weaknesses = Array.isArray(report.weaknesses)
+        ? report.weaknesses
+        : [];
+
+      weaknesses.forEach(item => {
+        const title = String(item.title || "").trim();
+        if (!title) return;
+
+        const key = title.toLowerCase();
+
+        if (!legacyMap[key]) {
+          legacyMap[key] = {
+            title,
+            description: item.description || "",
+            sessionsSeen: 0,
+            firstSeen: report.date || "",
+            lastSeen: report.date || "",
+            examples: [],
+            errorCount: 0,
+            correctReuseCount: 0,
+            status: "기록 누적 중"
+          };
+        }
+
+        const weakness = legacyMap[key];
+
+        weakness.sessionsSeen++;
+        weakness.lastSeen = report.date || weakness.lastSeen;
+
+        if (item.description) {
+          weakness.description = item.description;
+        }
+
+        if (
+          item.example &&
+          !weakness.examples.includes(item.example) &&
+          weakness.examples.length < 3
+        ) {
+          weakness.examples.push(item.example);
+        }
+      });
+    }
+
+    // 2. 새로운 학습 증거를 카테고리별로 통합
     evidence.forEach(item => {
       const category = String(
         item.weaknessCategory || "None"
       ).trim();
 
-      if (!category || category === "None") return;
+      if (!category || category.toLowerCase() === "none") {
+        return;
+      }
 
       const key = category.toLowerCase();
 
       if (!evidenceMap[key]) {
         evidenceMap[key] = {
-          title: item.reviewTarget || category,
+          title: category,
           category,
-          description: item.errorEvidence || "",
+          description: "",
           errorCount: 0,
           correctReuseCount: 0,
           sessions: new Set(),
+          errorSessions: new Set(),
           correctSessions: new Set(),
           contexts: new Set(),
           firstSeen: report.date || "",
@@ -1036,7 +1045,6 @@ function buildLearningProfile(reports) {
         weakness.description = item.errorEvidence;
       }
 
-      // 오류가 확인된 경우
       const hasError =
         Boolean(item.errorEvidence) ||
         item.isCorrect === false ||
@@ -1045,10 +1053,10 @@ function buildLearningProfile(reports) {
       if (hasError) {
         weakness.errorCount++;
         weakness.sessions.add(reportIndex);
+        weakness.errorSessions.add(reportIndex);
         weakness.lastErrorIndex = reportIndex;
       }
 
-      // 이전 약점을 정확하게 다시 사용한 경우
       if (item.masteryEvidence === "correct_reuse") {
         weakness.correctReuseCount++;
         weakness.sessions.add(reportIndex);
@@ -1063,10 +1071,9 @@ function buildLearningProfile(reports) {
     });
   });
 
-  // 3. 기존 약점 목록 정리
-  const legacyWeaknesses = Object.values(weaknessMap);
+  // 3. 과거 기록과 새로운 카테고리 기록 통합
+  const legacyWeaknesses = Object.values(legacyMap);
 
-  // 4. 실제 개선 증거를 기반으로 학습 단계 계산
   const evidenceWeaknesses = Object.values(evidenceMap).map(item => {
     const sessionsSeen = item.sessions.size;
     const correctSessions = item.correctSessions.size;
@@ -1079,11 +1086,12 @@ function buildLearningProfile(reports) {
 
     let status = "Needs Practice";
 
-    if (item.correctReuseCount >= 5 &&
-        correctSessions >= 3 &&
-        contextCount >= 2 &&
-        sessionsSinceLastError >= 3) {
-
+    if (
+      item.correctReuseCount >= 5 &&
+      correctSessions >= 3 &&
+      contextCount >= 2 &&
+      sessionsSinceLastError >= 3
+    ) {
       status = "Mastered";
 
     } else if (
@@ -1092,11 +1100,9 @@ function buildLearningProfile(reports) {
       contextCount >= 2 &&
       sessionsSinceLastError >= 2
     ) {
-
       status = "Stabilizing";
 
     } else if (item.correctReuseCount >= 1) {
-
       status = "Improving";
     }
 
@@ -1109,6 +1115,7 @@ function buildLearningProfile(reports) {
       lastSeen: item.lastSeen,
       examples: [],
       errorCount: item.errorCount,
+      errorSessions: item.errorSessions.size,
       correctReuseCount: item.correctReuseCount,
       correctSessions,
       contextCount,
@@ -1131,6 +1138,7 @@ function buildLearningProfile(reports) {
     weaknesses
   };
 }
+
 
 
 $("endBtn").onclick=async()=>{
