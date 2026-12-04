@@ -678,12 +678,41 @@ async function askAI(userText){
 const profile = scenarioProfiles[selectedScenario];
   const learnerProfile = getLocal("aiTutorProfile", null);
 
-const weaknessHistory = Array.isArray(learnerProfile?.weaknesses)
+const reports = getLocal("aiTutorReports", []);
+
+const profileWeaknesses = Array.isArray(learnerProfile?.weaknesses)
   ? learnerProfile.weaknesses
       .filter(item => item.status !== "Mastered")
-      .slice(0, 10)
-      .reverse()
   : [];
+
+const historicalWeaknesses = reports
+  .flatMap(report => report.learningEvidence || [])
+  .filter(item =>
+    item.weaknessCategory &&
+    item.weaknessCategory !== "None" &&
+    (
+      item.errorEvidence ||
+      item.masteryEvidence === "incorrect_reuse"
+    )
+  )
+  .map(item => ({
+    title: item.reviewTarget || item.weaknessCategory,
+    description: item.errorEvidence || "",
+    category: item.weaknessCategory,
+    status: "Needs Practice"
+  }));
+
+const weaknessHistory = [
+  ...profileWeaknesses,
+  ...historicalWeaknesses
+]
+  .filter((item, index, array) =>
+    array.findIndex(other =>
+      other.category === item.category &&
+      other.title === item.title
+    ) === index
+  )
+  .slice(0, 30);
   const response=await fetch(API+"/analyze",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
