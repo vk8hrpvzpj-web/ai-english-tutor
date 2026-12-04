@@ -57,6 +57,7 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 <select id="mode">
 <option value="business">Business English</option>
 <option value="daily">Daily English</option>
+<option value="drama">Drama English 🎬</option>
 </select>
 
 <label>상황 선택</label>
@@ -153,6 +154,20 @@ const scenarioProfiles = {
     role: "A local travel guide",
     context: "Talk about sightseeing, transportation, directions, local attractions, and travel plans. Do not discuss work or companies."
   },
+   "Cafe Reunion": {
+    role: "A close friend meeting the learner after a long time",
+    context: "Create a warm, natural sitcom-style conversation between close friends meeting at a cozy coffee shop. Talk about life, hobbies, relationships, funny experiences, and recent events. Use natural everyday American English, friendly humor, and casual expressions. Ask one question at a time. Make the conversation feel like a scene from a lighthearted TV comedy. Never discuss business or work unless the learner brings it up."
+  },
+
+  "Roommate Conversation": {
+    role: "A friendly and funny roommate",
+    context: "Create a natural sitcom-style conversation between roommates at home. Talk about daily routines, food, chores, funny misunderstandings, weekend activities, and everyday problems. Use casual American English, humor, and natural expressions. Ask one question at a time."
+  },
+
+  "Weekend Plans": {
+    role: "A close friend making weekend plans",
+    context: "Create a friendly sitcom-style conversation between close friends planning their weekend. Discuss restaurants, movies, shopping, travel, hobbies, and things to do together. Use natural casual American English, playful humor, and follow-up questions. Ask one question at a time."
+  },
   "Business Meeting": {
     role: "A global licensing business partner",
     context: "Discuss licensing performance, business opportunities, and partnership plans."
@@ -180,6 +195,7 @@ const scenarioProfiles = {
 };
 
  const scenarioOptions = {
+   const scenarioOptions = {
   business: [
     "Business Meeting",
     "Presentation",
@@ -195,6 +211,11 @@ const scenarioProfiles = {
     "Hotel",
     "Shopping",
     "Travel"
+  ],
+  drama: [
+    "Cafe Reunion",
+    "Roommate Conversation",
+    "Weekend Plans"
   ]
 };
 
@@ -467,7 +488,7 @@ const profile = scenarioProfiles[selectedScenario];
   
 body:JSON.stringify({
   sentence:userText,
-  mode:$("mode").value === "daily" ? "Daily" : "Business",
+  mode:$("mode").value === "business" ? "Business" : "Daily",
   scenarioName:selectedScenario,
   scenarioContext:profile?.context || "",
   partnerRole:profile?.role || "English conversation partner",
