@@ -727,20 +727,32 @@ const reportData={
 function displayReport(r){
  let html="<h3>Session Summary</h3>";
  html+="<p>"+escapeHTML(r.summary)+"</p>";
- html+="<h3>Corrected Sentences</h3>";
 
+ html+="<h3>Corrected Sentences</h3>";
  r.correctedSentences.forEach(x=>{
-  html+="<p>"+escapeHTML(JSON.stringify(x))+"</p>";
+  html+="<div class='card'>";
+  html+="<p><b>내 문장</b><br>"+escapeHTML(x.original||"")+"</p>";
+  html+="<p><b>추천 문장</b><br>"+escapeHTML(x.corrected||"")+"</p>";
+  html+="<p><b>교정 이유</b><br>"+escapeHTML(x.reason||x.explanation||"")+"</p>";
+  html+="</div>";
  });
 
  html+="<h3>Key Expressions</h3>";
  r.keyExpressions.forEach(x=>{
-  html+="<p>"+escapeHTML(JSON.stringify(x))+"</p>";
+  html+="<div class='card'>";
+  html+="<p><b>"+escapeHTML(x.expression||"")+"</b></p>";
+  html+="<p>"+escapeHTML(x.meaning||"")+"</p>";
+  html+="<p class='small'>"+escapeHTML(x.example||"")+"</p>";
+  html+="</div>";
  });
 
  html+="<h3>Weaknesses</h3>";
  r.weaknesses.forEach(x=>{
-  html+="<p>"+escapeHTML(JSON.stringify(x))+"</p>";
+  html+="<div class='card'>";
+  html+="<p><b>"+escapeHTML(x.title||"")+"</b></p>";
+  html+="<p>"+escapeHTML(x.description||"")+"</p>";
+  html+="<p class='small'>"+escapeHTML(x.example||"")+"</p>";
+  html+="</div>";
  });
 
  html+="<h3>Next Focus</h3>";
@@ -758,7 +770,6 @@ function displayReport(r){
 
  $("report").innerHTML=html;
 }
-
 function escapeHTML(str){
  return String(str??"")
  .replaceAll("&","&amp;")
