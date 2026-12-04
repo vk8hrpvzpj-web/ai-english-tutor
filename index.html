@@ -216,6 +216,7 @@ $("mode").addEventListener("change", updateScenarios);
 
 updateScenarios();
 let history=[];
+let feedbackHistory=[];
 let lastAI="";
 let active=false;
 let driveMode=false;
@@ -479,6 +480,22 @@ body:JSON.stringify({
 
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||"API request failed");
+    // 이번 세션의 AI 교정 피드백 저장
+  const analysis = data.analysis || {};
+
+  feedbackHistory.push({
+    original: analysis.original || userText,
+    corrected: analysis.corrected || userText,
+    isCorrect: analysis.isCorrect ?? true,
+    explanation: analysis.explanation || "",
+    errorType: analysis.errorType || "None",
+    errorDetails: analysis.errorDetails || "",
+    betterExpression: analysis.betterExpression || "",
+    reviewNeeded: analysis.reviewNeeded || false,
+    reviewItems: Array.isArray(analysis.reviewItems)
+      ? analysis.reviewItems
+      : []
+  });
 
   const aiText=
    data.analysis?.reply ||
@@ -529,6 +546,7 @@ $("startBtn").onclick=()=>{
  driveMode=false;
  paused=false;
  history=[];
+  feedbackHistory=[];
  $("chat").innerHTML="";
  $("report").innerHTML="";
  $("drivePanel").classList.add("hidden");
@@ -555,6 +573,7 @@ function startDrive(){
  driveMode=true;
  paused=false;
  history=[];
+  feedbackHistory=[];
  $("chat").innerHTML="";
  $("drivePanel").classList.remove("hidden");
  $("driveStatus").textContent="Drive Mode 시작";
@@ -685,7 +704,7 @@ $("endBtn").onclick=async()=>{
     scenario:$("scenario").value,
     level:$("level").value,
     conversationHistory:history,
-    feedbackHistory:[]
+    feedbackHistory:feedbackHistory
    })
   });
 
