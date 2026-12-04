@@ -35,6 +35,55 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 #driveStatus{font-size:16px;font-weight:bold;color:#8eb2ff}
 #driveControls button{font-size:16px;padding:14px}
 #report,#review{white-space:pre-wrap;line-height:1.65}
+ /* 상황별 배경 이미지 */
+.scene-banner{
+  position:relative;
+  width:100%;
+  height:260px;
+  margin:0 0 14px;
+  border-radius:14px;
+  overflow:hidden;
+  background:#14243a;
+}
+
+.scene-banner img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.scene-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:24px;
+  color:white;
+  background:linear-gradient(
+    0deg,
+    rgba(0,0,0,.75),
+    rgba(0,0,0,.05)
+  );
+}
+
+.scene-overlay h2{
+  margin:0 0 8px;
+  font-size:24px;
+}
+
+.scene-overlay p{
+  margin:0;
+  font-size:15px;
+  line-height:1.5;
+}
+
+@media(max-width:600px){
+  .scene-banner{height:190px}
+  .scene-overlay{padding:16px}
+  .scene-overlay h2{font-size:20px}
+}
 .hidden{display:none!important}
 @media(max-width:600px){
  .app{padding:10px}
@@ -86,7 +135,13 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 운전 전 정차 상태에서 시작하고, 운전 중 화면을 조작하지 마세요.
 </p>
 </div>
-
+<div class="scene-banner">
+  <img id="sceneImage" src="" alt="Learning scene">
+  <div class="scene-overlay">
+    <h2 id="sceneTitle">Welcome</h2>
+    <p id="sceneDescription">Choose a situation to begin.</p>
+  </div>
+</div>
 <div class="card">
 <h3>AI Conversation</h3>
 <div id="chat"></div>
@@ -218,7 +273,81 @@ const scenarioProfiles = {
     "Weekend Plans"
   ]
 };
+// 상황별 배경 이미지와 설명
+const sceneVisuals = {
+  "Small Talk": {
+    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=80",
+    description: "Enjoy a casual conversation with a new friend."
+  },
+  "Airport": {
+    image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80",
+    description: "Practice checking in and getting ready for your flight."
+  },
+  "Restaurant": {
+    image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
+    description: "Order food and enjoy a conversation at a restaurant."
+  },
+  "Hotel": {
+    image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80",
+    description: "Check in and talk with the hotel receptionist."
+  },
+  "Shopping": {
+    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80",
+    description: "Explore a store and ask about products."
+  },
+  "Travel": {
+    image: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1600&q=80",
+    description: "Discover new places and talk about your travel plans."
+  },
+  "Cafe Reunion": {
+    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1600&q=80",
+    description: "Meet an old friend and catch up over coffee."
+  },
+  "Roommate Conversation": {
+    image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
+    description: "Share funny everyday moments with your roommate."
+  },
+  "Weekend Plans": {
+    image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=80",
+    description: "Make fun plans with your friends for the weekend."
+  },
+  "Business Meeting": {
+    image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=80",
+    description: "Discuss business opportunities with your partner."
+  },
+  "Presentation": {
+    image: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1600&q=80",
+    description: "Present your ideas and answer questions."
+  },
+  "Negotiation": {
+    image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1600&q=80",
+    description: "Discuss terms and negotiate an agreement."
+  },
+  "Project Discussion": {
+    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80",
+    description: "Review project progress and discuss next steps."
+  },
+  "Networking": {
+    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1600&q=80",
+    description: "Meet people and build professional connections."
+  },
+  "Problem Solving": {
+    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80",
+    description: "Work together to find a practical solution."
+  }
+};
 
+function updateSceneBanner() {
+  const scenario = $("scenario").value;
+  const visual = sceneVisuals[scenario];
+
+  if (!visual) return;
+
+  $("sceneImage").src = visual.image;
+  $("sceneImage").alt = scenario + " background";
+  $("sceneTitle").textContent = scenario;
+  $("sceneDescription").textContent = visual.description;
+}
 function updateScenarios() {
   const mode = $("mode").value;
   const scenario = $("scenario");
@@ -231,7 +360,11 @@ function updateScenarios() {
     option.textContent = item;
     scenario.appendChild(option);
   });
+
+  updateSceneBanner();
 }
+
+$("scenario").addEventListener("change", updateSceneBanner);
 
 $("mode").addEventListener("change", updateScenarios);
 
