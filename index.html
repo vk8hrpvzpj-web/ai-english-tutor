@@ -177,6 +177,11 @@ let mediaRecorder=null;
 let audioChunks=[];
 let microphoneStream=null;
 let recognition=null;
+ let audioContext = null;
+let silenceCheckTimer = null;
+let lastVoiceTime = 0;
+let speechDetected = false;
+let recordingStartedAt = 0;
 
 function addMessage(text,who="ai"){
  const div=document.createElement("div");
@@ -207,6 +212,7 @@ function stopSpeaking(){
 
 
 
+
 async function listenOnce(callback) {
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -214,8 +220,13 @@ async function listenOnce(callback) {
     }
 
     $("micInfo").textContent = "마이크 연결 중...";
+
     microphoneStream = await navigator.mediaDevices.getUserMedia({
-      audio: true
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true
+      }
     });
 
     const mimeTypes = [
@@ -234,23 +245,60 @@ async function listenOnce(callback) {
     );
 
     audioChunks = [];
+    speechDetected = false;
+    recordingStartedAt = Date.now();
+    lastVoiceTime = 0;
 
-    mediaRecorder.ondataavailable = event => {
+    const recorder = mediaRecorder;
+
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    await audioContext.resume();
+
+    const source = audioContext.createMediaStreamSource(microphoneStream);
+    const analyser = audioContext.createAnalyser();
+
+    analyser.fftSize = 1024;
+    source.connect(analyser);
+
+    const samples = new Uint8Array(analyser.fftSize);
+
+    recorder.ondataavailable = event => {
       if (event.data.size > 0) {
         audioChunks.push(event.data);
       }
     };
 
-    mediaRecorder.onstop = async () => {
+    recorder.onstop = async () => {
+      listening = false;
+
+      if (silenceCheckTimer) {
+        clearInterval(silenceCheckTimer);
+        silenceCheckTimer = null;
+      }
+
+      // 녹음이 끝나면 마이크를 즉시 해제
+      if (microphoneStream) {
+        microphoneStream.getTracks().forEach(track => track.stop());
+        microphoneStream = null;
+      }
+
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+
+      if (!speechDetected) {
+        $("micInfo").textContent = "음성이 감지되지 않았습니다. 다시 시도해 주세요.";
+        return;
+      }
+
       try {
         $("micInfo").textContent = "영어 음성을 텍스트로 변환 중...";
 
         const audioBlob = new Blob(audioChunks, {
-          type: mediaRecorder.mimeType
+          type: recorder.mimeType
         });
-console.log("녹음 파일 형식:", audioBlob.type);
-console.log("녹음 파일 크기:", audioBlob.size);
-console.log("녹음 데이터 조각 수:", audioChunks.length);
+
         const extension = audioBlob.type.includes("mp4") ? "m4a" : "webm";
 
         const formData = new FormData();
@@ -278,33 +326,72 @@ console.log("녹음 데이터 조각 수:", audioChunks.length);
 
       } catch (error) {
         $("micInfo").textContent = "오류: " + error.message;
-      } finally {
-        if (microphoneStream) {
-          microphoneStream.getTracks().forEach(track => track.stop());
-          microphoneStream = null;
-        }
       }
     };
 
-    mediaRecorder.start();
+    recorder.start();
     listening = true;
-    $("micInfo").textContent = "🔴 녹음 중입니다. 말을 마친 후 음성 입력 버튼을 다시 눌러주세요.";
+
+    $("micInfo").textContent = "🔴 듣고 있습니다. 말씀해 주세요.";
+
+    silenceCheckTimer = setInterval(() => {
+      if (!recorder || recorder.state !== "recording") return;
+
+      analyser.getByteTimeDomainData(samples);
+
+      let sum = 0;
+
+      for (let i = 0; i < samples.length; i++) {
+        const value = (samples[i] - 128) / 128;
+        sum += value * value;
+      }
+
+      const volume = Math.sqrt(sum / samples.length);
+      const now = Date.now();
+
+      if (volume > 0.025) {
+        speechDetected = true;
+        lastVoiceTime = now;
+      }
+
+      // 말을 시작한 뒤 1.5초간 조용하면 녹음 종료
+      if (speechDetected && now - lastVoiceTime > 1500) {
+        stopListening();
+      }
+
+      // 최대 녹음 시간 15초
+      if (now - recordingStartedAt > 15000) {
+        stopListening();
+      }
+
+    }, 100);
 
   } catch (error) {
     $("micInfo").textContent = "마이크 오류: " + error.message;
+
     if (microphoneStream) {
       microphoneStream.getTracks().forEach(track => track.stop());
       microphoneStream = null;
+    }
+
+    if (audioContext) {
+      audioContext.close().catch(() => {});
+      audioContext = null;
     }
   }
 }
 
 function stopListening() {
+  if (silenceCheckTimer) {
+    clearInterval(silenceCheckTimer);
+    silenceCheckTimer = null;
+  }
+
   if (mediaRecorder && mediaRecorder.state === "recording") {
     mediaRecorder.stop();
-    listening = false;
   }
 }
+
 
 
 function addHistory(role,text){
