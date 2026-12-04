@@ -676,6 +676,14 @@ async function askAI(userText){
  try{
   const selectedScenario = $("scenario").value;
 const profile = scenarioProfiles[selectedScenario];
+  const learnerProfile = getLocal("aiTutorProfile", null);
+
+const weaknessHistory = Array.isArray(learnerProfile?.weaknesses)
+  ? learnerProfile.weaknesses
+      .filter(item => item.status !== "Mastered")
+      .slice(0, 10)
+      .reverse()
+  : [];
   const response=await fetch(API+"/analyze",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
@@ -689,7 +697,8 @@ body:JSON.stringify({
   partnerRole:sceneVisuals[selectedScenario]?.role || profile?.role || "English conversation partner",
   partnerPersonality:"Friendly, natural, helpful, and realistic",
   level:$("level").value,
-  conversationHistory:history
+conversationHistory:history,
+weaknessHistory:weaknessHistory
 })
 
   });
