@@ -932,6 +932,60 @@ function getLocal(key,defaultValue=[]){
  catch(e){return defaultValue}
 }
 
+function buildLearningProfile(reports) {
+  const weaknessMap = {};
+
+  reports.forEach(report => {
+    const weaknesses = Array.isArray(report.weaknesses)
+      ? report.weaknesses
+      : [];
+
+    weaknesses.forEach(item => {
+      const title = String(item.title || "").trim();
+      if (!title) return;
+
+      const key = title.toLowerCase();
+
+      if (!weaknessMap[key]) {
+        weaknessMap[key] = {
+          title,
+          description: item.description || "",
+          sessionsSeen: 0,
+          firstSeen: report.date || "",
+          lastSeen: report.date || "",
+          examples: []
+        };
+      }
+
+      const weakness = weaknessMap[key];
+
+      weakness.sessionsSeen++;
+
+      weakness.lastSeen = weakness.lastSeen || report.date || "";
+
+      if (item.description) {
+        weakness.description = item.description;
+      }
+
+      if (item.example &&
+          !weakness.examples.includes(item.example) &&
+          weakness.examples.length < 3) {
+        weakness.examples.push(item.example);
+      }
+    });
+  });
+
+  const weaknesses = Object.values(weaknessMap)
+    .sort((a, b) => b.sessionsSeen - a.sessionsSeen);
+
+  return {
+    updatedAt: new Date().toISOString(),
+    totalSessions: reports.length,
+    totalWeaknessTypes: weaknesses.length,
+    weaknesses
+  };
+}
+
 $("endBtn").onclick=async()=>{
  if(driveMode)stopDrive();
  active=false;
@@ -974,7 +1028,8 @@ const reportData={
   let reports=getLocal("aiTutorReports",[]);
   reports.unshift(reportData);
   saveLocal("aiTutorReports",reports);
-
+const learningProfile = buildLearningProfile(reports);
+saveLocal("aiTutorProfile", learningProfile);
   let reviews=getLocal("aiTutorReviews",[]);
   reviews.push(...reportData.correctedSentences.map(x=>({type:"sentence",data:x})));
   reviews.push(...reportData.keyExpressions.map(x=>({type:"expression",data:x})));
