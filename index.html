@@ -699,19 +699,27 @@ body:JSON.stringify({
     // 이번 세션의 AI 교정 피드백 저장
   const analysis = data.analysis || {};
 
-  feedbackHistory.push({
-    original: analysis.original || userText,
-    corrected: analysis.corrected || userText,
-    isCorrect: analysis.isCorrect ?? true,
-    explanation: analysis.explanation || "",
-    errorType: analysis.errorType || "None",
-    errorDetails: analysis.errorDetails || "",
-    betterExpression: analysis.betterExpression || "",
-    reviewNeeded: analysis.reviewNeeded || false,
-    reviewItems: Array.isArray(analysis.reviewItems)
-      ? analysis.reviewItems
-      : []
-  });
+
+feedbackHistory.push({
+  original: analysis.original || userText,
+  corrected: analysis.corrected || userText,
+  isCorrect: analysis.isCorrect ?? true,
+  explanation: analysis.explanation || "",
+  errorType: analysis.errorType || "None",
+  errorDetails: analysis.errorDetails || "",
+  betterExpression: analysis.betterExpression || "",
+  reviewNeeded: analysis.reviewNeeded || false,
+  reviewItems: Array.isArray(analysis.reviewItems)
+    ? analysis.reviewItems
+    : [],
+
+  // LEARNING TRACKING
+  weaknessCategory: analysis.weaknessCategory || "None",
+  errorEvidence: analysis.errorEvidence || "",
+  reviewTarget: analysis.reviewTarget || "",
+  masteryEvidence: analysis.masteryEvidence || "not_tested"
+});
+
 
   const aiText=
    data.analysis?.reply ||
@@ -938,10 +946,14 @@ function getLocal(key,defaultValue=[]){
  catch(e){return defaultValue}
 }
 
+
 function buildLearningProfile(reports) {
   const weaknessMap = {};
+  const evidenceMap = {};
 
-  reports.forEach(report => {
+  reports.forEach((report, reportIndex) => {
+
+    // 1. 기존 약점 기록 유지
     const weaknesses = Array.isArray(report.weaknesses)
       ? report.weaknesses
       : [];
@@ -959,30 +971,158 @@ function buildLearningProfile(reports) {
           sessionsSeen: 0,
           firstSeen: report.date || "",
           lastSeen: report.date || "",
-          examples: []
+          examples: [],
+          status: "기록 누적 중"
         };
       }
 
       const weakness = weaknessMap[key];
 
       weakness.sessionsSeen++;
-
-      weakness.lastSeen = weakness.lastSeen || report.date || "";
+      weakness.lastSeen = report.date || weakness.lastSeen;
 
       if (item.description) {
         weakness.description = item.description;
       }
 
-      if (item.example &&
-          !weakness.examples.includes(item.example) &&
-          weakness.examples.length < 3) {
+      if (
+        item.example &&
+        !weakness.examples.includes(item.example) &&
+        weakness.examples.length < 3
+      ) {
         weakness.examples.push(item.example);
+      }
+    });
+
+    // 2. 새로운 문장별 학습 증거 분석
+    const evidence = Array.isArray(report.learningEvidence)
+      ? report.learningEvidence
+      : [];
+
+    evidence.forEach(item => {
+      const category = String(
+        item.weaknessCategory || "None"
+      ).trim();
+
+      if (!category || category === "None") return;
+
+      const key = category.toLowerCase();
+
+      if (!evidenceMap[key]) {
+        evidenceMap[key] = {
+          title: item.reviewTarget || category,
+          category,
+          description: item.errorEvidence || "",
+          errorCount: 0,
+          correctReuseCount: 0,
+          sessions: new Set(),
+          correctSessions: new Set(),
+          contexts: new Set(),
+          firstSeen: report.date || "",
+          lastSeen: report.date || "",
+          lastErrorIndex: -1
+        };
+      }
+
+      const weakness = evidenceMap[key];
+
+      weakness.lastSeen = report.date || weakness.lastSeen;
+
+      if (item.reviewTarget) {
+        weakness.title = item.reviewTarget;
+      }
+
+      if (item.errorEvidence) {
+        weakness.description = item.errorEvidence;
+      }
+
+      // 오류가 확인된 경우
+      const hasError =
+        Boolean(item.errorEvidence) ||
+        item.isCorrect === false ||
+        item.masteryEvidence === "incorrect_reuse";
+
+      if (hasError) {
+        weakness.errorCount++;
+        weakness.sessions.add(reportIndex);
+        weakness.lastErrorIndex = reportIndex;
+      }
+
+      // 이전 약점을 정확하게 다시 사용한 경우
+      if (item.masteryEvidence === "correct_reuse") {
+        weakness.correctReuseCount++;
+        weakness.sessions.add(reportIndex);
+        weakness.correctSessions.add(reportIndex);
+
+        const context = String(report.scenario || "").trim();
+
+        if (context) {
+          weakness.contexts.add(context);
+        }
       }
     });
   });
 
-  const weaknesses = Object.values(weaknessMap)
-    .sort((a, b) => b.sessionsSeen - a.sessionsSeen);
+  // 3. 기존 약점 목록 정리
+  const legacyWeaknesses = Object.values(weaknessMap);
+
+  // 4. 실제 개선 증거를 기반으로 학습 단계 계산
+  const evidenceWeaknesses = Object.values(evidenceMap).map(item => {
+    const sessionsSeen = item.sessions.size;
+    const correctSessions = item.correctSessions.size;
+    const contextCount = item.contexts.size;
+
+    const sessionsSinceLastError =
+      item.lastErrorIndex === -1
+        ? reports.length
+        : reports.length - 1 - item.lastErrorIndex;
+
+    let status = "Needs Practice";
+
+    if (item.correctReuseCount >= 5 &&
+        correctSessions >= 3 &&
+        contextCount >= 2 &&
+        sessionsSinceLastError >= 3) {
+
+      status = "Mastered";
+
+    } else if (
+      item.correctReuseCount >= 3 &&
+      correctSessions >= 2 &&
+      contextCount >= 2 &&
+      sessionsSinceLastError >= 2
+    ) {
+
+      status = "Stabilizing";
+
+    } else if (item.correctReuseCount >= 1) {
+
+      status = "Improving";
+    }
+
+    return {
+      title: item.title,
+      category: item.category,
+      description: item.description,
+      sessionsSeen,
+      firstSeen: item.firstSeen,
+      lastSeen: item.lastSeen,
+      examples: [],
+      errorCount: item.errorCount,
+      correctReuseCount: item.correctReuseCount,
+      correctSessions,
+      contextCount,
+      status
+    };
+  });
+
+  const weaknesses = [
+    ...legacyWeaknesses,
+    ...evidenceWeaknesses
+  ].sort((a, b) => {
+    return (b.errorCount || b.sessionsSeen) -
+           (a.errorCount || a.sessionsSeen);
+  });
 
   return {
     updatedAt: new Date().toISOString(),
@@ -991,6 +1131,7 @@ function buildLearningProfile(reports) {
     weaknesses
   };
 }
+
 
 $("endBtn").onclick=async()=>{
  if(driveMode)stopDrive();
@@ -1020,16 +1161,29 @@ if(!response.ok || !data.success)
 
 const report = data.report || data.summary || data;
 
+
 const reportData={
-   date:new Date().toLocaleString(),
-   scenario:$("scenario").value,
-   summary:report.sessionSummary||report.summary||"",
-   correctedSentences:report.correctedSentences||[],
-   keyExpressions:report.keyExpressions||[],
-   weaknesses:report.weaknesses||[],
-   nextFocus:report.nextFocus||"",
-   quiz:report.quiz||[]
-  };
+  date:new Date().toLocaleString(),
+  scenario:$("scenario").value,
+  summary:report.sessionSummary||report.summary||"",
+  correctedSentences:report.correctedSentences||[],
+  keyExpressions:report.keyExpressions||[],
+  weaknesses:report.weaknesses||[],
+  nextFocus:report.nextFocus||"",
+  quiz:report.quiz||[],
+
+  // LEARNING TRACKING
+  learningEvidence: feedbackHistory.map(item => ({
+    original: item.original,
+    corrected: item.corrected,
+    isCorrect: item.isCorrect,
+    weaknessCategory: item.weaknessCategory || "None",
+    errorEvidence: item.errorEvidence || "",
+    reviewTarget: item.reviewTarget || "",
+    masteryEvidence: item.masteryEvidence || "not_tested"
+  }))
+};
+
 
   let reports=getLocal("aiTutorReports",[]);
   reports.unshift(reportData);
@@ -1104,6 +1258,7 @@ function escapeHTML(str){
  .replaceAll("'","&#039;");
 }
 
+
 $("profileBtn").onclick = () => {
   const profile = getLocal("aiTutorProfile", null);
 
@@ -1117,25 +1272,61 @@ $("profileBtn").onclick = () => {
     <h4>Learning Overview</h4>
     <p>총 학습 세션: <b>${profile.totalSessions}</b></p>
     <p>발견된 약점 유형: <b>${profile.totalWeaknessTypes}</b></p>
-    <h4>My Recurring Weaknesses</h4>
+
+    <h4>My Learning Progress</h4>
+    <p class="small">
+      실제 대화에서 반복적으로 정확하게 사용한 표현을 기준으로 개선 정도를 추적합니다.
+    </p>
   `;
 
-  if (!profile.weaknesses.length) {
+  if (!profile.weaknesses || !profile.weaknesses.length) {
     html += "<p>아직 기록된 약점이 없습니다.</p>";
   }
 
+  const statusLabels = {
+    "Needs Practice": "연습 필요",
+    "Improving": "개선 중",
+    "Stabilizing": "안정화 중",
+    "Mastered": "습득 완료",
+    "기록 누적 중": "기록 누적 중"
+  };
+
   profile.weaknesses.forEach(item => {
+    const status = item.status || "기록 누적 중";
+    const statusLabel = statusLabels[status] || status;
+
+    const errorCount = item.errorCount || 0;
+    const correctReuseCount = item.correctReuseCount || 0;
+
     html += `
       <div class="card">
-        <p><b>${escapeHTML(item.title)}</b></p>
-        <p>${escapeHTML(item.description)}</p>
-        <p class="small">등장한 세션: ${item.sessionsSeen}회</p>
+        <p><b>${escapeHTML(item.title || "")}</b></p>
+
+        <p>${escapeHTML(item.description || "")}</p>
+
+        <p>
+          <b>학습 상태:</b>
+          ${escapeHTML(statusLabel)}
+        </p>
+
+        <p class="small">
+          등장한 세션: ${item.sessionsSeen || 0}회
+        </p>
+
+        <p class="small">
+          반복 오류: ${errorCount}회
+        </p>
+
+        <p class="small">
+          정확한 재사용: ${correctReuseCount}회
+        </p>
       </div>
     `;
   });
 
   $("profile").innerHTML = html;
 };
+
 
 $("reviewBtn").onclick=()=>{
  const reviews=getLocal("aiTutorReviews",[]);
