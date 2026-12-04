@@ -102,6 +102,12 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 </header>
 
 <div class="card">
+  <h3>My Learning Profile</h3>
+  <button class="secondary" id="profileBtn">학습 프로필 확인하기</button>
+  <div id="profile"></div>
+</div>
+
+<div class="card">
 <label>학습 모드</label>
 <select id="mode">
 <option value="business">Business English</option>
@@ -1097,6 +1103,39 @@ function escapeHTML(str){
  .replaceAll('"',"&quot;")
  .replaceAll("'","&#039;");
 }
+
+$("profileBtn").onclick = () => {
+  const profile = getLocal("aiTutorProfile", null);
+
+  if (!profile || !profile.totalSessions) {
+    $("profile").innerHTML =
+      "<p>아직 학습 기록이 없습니다. 영어 학습을 완료하고 리포트를 만들어 주세요.</p>";
+    return;
+  }
+
+  let html = `
+    <h4>Learning Overview</h4>
+    <p>총 학습 세션: <b>${profile.totalSessions}</b></p>
+    <p>발견된 약점 유형: <b>${profile.totalWeaknessTypes}</b></p>
+    <h4>My Recurring Weaknesses</h4>
+  `;
+
+  if (!profile.weaknesses.length) {
+    html += "<p>아직 기록된 약점이 없습니다.</p>";
+  }
+
+  profile.weaknesses.forEach(item => {
+    html += `
+      <div class="card">
+        <p><b>${escapeHTML(item.title)}</b></p>
+        <p>${escapeHTML(item.description)}</p>
+        <p class="small">등장한 세션: ${item.sessionsSeen}회</p>
+      </div>
+    `;
+  });
+
+  $("profile").innerHTML = html;
+};
 
 $("reviewBtn").onclick=()=>{
  const reviews=getLocal("aiTutorReviews",[]);
