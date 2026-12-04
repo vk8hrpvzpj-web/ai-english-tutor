@@ -142,9 +142,11 @@ label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 <div class="scene-banner">
   <img id="sceneImage" src="" alt="Learning scene">
   <div class="scene-overlay">
-    <h2 id="sceneTitle">Welcome</h2>
-    <p id="sceneDescription">Choose a situation to begin.</p>
-  </div>
+  <p id="sceneNumber">SCENE 01</p>
+  <h2 id="sceneTitle">Welcome</h2>
+  <p id="sceneDescription">Choose a situation to begin.</p>
+  <p id="scenePartner">AI Partner · Alex</p>
+</div>
 </div>
 
 <div id="chat"></div>
@@ -277,66 +279,112 @@ const scenarioProfiles = {
   ]
 };
 // 상황별 배경 이미지와 설명
+
 const sceneVisuals = {
   "Small Talk": {
     image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=80",
-    description: "Enjoy a casual conversation with a new friend."
+    description: "Enjoy a casual conversation with a new friend.",
+    scene: "SCENE 01",
+    partner: "Alex",
+    role: "A new friend"
   },
   "Airport": {
     image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80",
-    description: "Practice checking in and getting ready for your flight."
+    description: "Practice checking in and getting ready for your flight.",
+    scene: "SCENE 01",
+    partner: "Jordan",
+    role: "Airport Staff"
   },
   "Restaurant": {
     image: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=80",
-    description: "Order food and enjoy a conversation at a restaurant."
+    description: "Order food and enjoy a conversation at a restaurant.",
+    scene: "SCENE 01",
+    partner: "Taylor",
+    role: "Restaurant Server"
   },
   "Hotel": {
     image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=80",
-    description: "Check in and talk with the hotel receptionist."
+    description: "Check in and talk with the hotel receptionist.",
+    scene: "SCENE 01",
+    partner: "Morgan",
+    role: "Hotel Receptionist"
   },
   "Shopping": {
     image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80",
-    description: "Explore a store and ask about products."
+    description: "Explore a store and ask about products.",
+    scene: "SCENE 01",
+    partner: "Jamie",
+    role: "Shop Assistant"
   },
   "Travel": {
     image: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1600&q=80",
-    description: "Discover new places and talk about your travel plans."
+    description: "Discover new places and talk about your travel plans.",
+    scene: "SCENE 01",
+    partner: "Chris",
+    role: "Local Travel Guide"
   },
   "Cafe Reunion": {
     image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1600&q=80",
-    description: "Meet an old friend and catch up over coffee."
+    description: "Meet an old friend and catch up over coffee.",
+    scene: "SCENE 01",
+    partner: "Alex",
+    role: "Your old friend"
   },
   "Roommate Conversation": {
     image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1600&q=80",
-    description: "Share funny everyday moments with your roommate."
+    description: "Share funny everyday moments with your roommate.",
+    scene: "SCENE 01",
+    partner: "Jamie",
+    role: "Your roommate"
   },
   "Weekend Plans": {
     image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=80",
-    description: "Make fun plans with your friends for the weekend."
+    description: "Make fun plans with your friends for the weekend.",
+    scene: "SCENE 01",
+    partner: "Chris",
+    role: "Your close friend"
   },
   "Business Meeting": {
     image: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=80",
-    description: "Discuss business opportunities with your partner."
+    description: "Discuss business opportunities with your partner.",
+    scene: "SCENE 01",
+    partner: "Daniel",
+    role: "Global Business Partner"
   },
   "Presentation": {
     image: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1600&q=80",
-    description: "Present your ideas and answer questions."
+    description: "Present your ideas and answer questions.",
+    scene: "SCENE 01",
+    partner: "Sarah",
+    role: "Presentation Audience"
   },
   "Negotiation": {
     image: "https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1600&q=80",
-    description: "Discuss terms and negotiate an agreement."
+    description: "Discuss terms and negotiate an agreement.",
+    scene: "SCENE 01",
+    partner: "Michael",
+    role: "Licensing Business Partner"
   },
   "Project Discussion": {
     image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80",
-    description: "Review project progress and discuss next steps."
+    description: "Review project progress and discuss next steps.",
+    scene: "SCENE 01",
+    partner: "Emma",
+    role: "Project Partner"
   },
   "Networking": {
     image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1600&q=80",
-    description: "Meet people and build professional connections."
+    description: "Meet people and build professional connections.",
+    scene: "SCENE 01",
+    partner: "Ryan",
+    role: "Industry Professional"
   },
   "Problem Solving": {
     image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1600&q=80",
-    description: "Work together to find a practical solution."
+    description: "Work together to find a practical solution.",
+    scene: "SCENE 01",
+    partner: "Emily",
+    role: "Business Colleague"
   }
 };
 
@@ -350,7 +398,11 @@ function updateSceneBanner() {
   $("sceneImage").alt = scenario + " background";
   $("sceneTitle").textContent = scenario;
   $("sceneDescription").textContent = visual.description;
+  $("sceneNumber").textContent = visual.scene;
+  $("scenePartner").textContent =
+    "AI Partner · " + visual.partner + " — " + visual.role;
 }
+ 
 function updateScenarios() {
   const mode = $("mode").value;
   const scenario = $("scenario");
