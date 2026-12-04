@@ -788,10 +788,45 @@ function startDrive(){
  $("drivePanel").classList.remove("hidden");
  $("driveStatus").textContent="Drive Mode 시작";
  $("driveText").textContent="음성 대화 모드입니다.";
- addMessage("Welcome! Let's practice English. I'll ask you questions, and you can answer out loud. Let's begin.","ai");
- speak("Welcome! Let's practice English. I'll ask you questions, and you can answer out loud. Let's begin.",()=>{
+ const openingLines = {
+  "Cafe Reunion":
+    "Oh my God! Look who's finally here! I was starting to think you'd forgotten about me. How have you been?",
+
+  "Roommate Conversation":
+    "Hey, you're home! Perfect timing. I have a very important question... What's for dinner?",
+
+  "Weekend Plans":
+    "Hey! So, are we doing something fun this weekend, or are we just going to sit around and pretend we're busy?",
+
+  "Small Talk":
+    "Hey! Nice to meet you. How's your day going so far?",
+
+  "Airport":
+    "Good morning! Where are you flying today?",
+
+  "Restaurant":
+    "Hi there! Welcome in. Do you have a reservation?",
+
+  "Hotel":
+    "Hello! Welcome to our hotel. Do you have a reservation?",
+
+  "Shopping":
+    "Hi! Welcome in. Looking for anything special today?",
+
+  "Travel":
+    "Hey there! Welcome! Are you ready to explore the city?"
+};
+
+const selectedScenario = $("scenario").value;
+const opening = openingLines[selectedScenario] ||
+  "Hey! Great to see you. How are you doing today?";
+
+addMessage(opening, "ai");
+
+speak(opening, () => {
   startListeningDrive();
- });
+});
+  
 }
 
 $("driveStartBtn").onclick=async()=>{
