@@ -755,7 +755,10 @@ feedbackHistory.push({
   weaknessCategory: analysis.weaknessCategory || "None",
   errorEvidence: analysis.errorEvidence || "",
   reviewTarget: analysis.reviewTarget || "",
-  masteryEvidence: analysis.masteryEvidence || "not_tested"
+  masteryEvidence: analysis.masteryEvidence || "not_tested",
+ skillEvidence: Array.isArray(analysis.skillEvidence)
+  ? analysis.skillEvidence
+  : []
 });
 
 
