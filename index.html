@@ -995,10 +995,10 @@ function buildLearningProfile(reports) {
       title: "be + adjective",
       parent: "Be Verb Constructions"
     },
-    "be verb + adjective + -ing": {
-      title: "be busy + -ing",
-      parent: "Be Verb Constructions"
-    }
+   "be busy + -ing": {
+  title: "be busy + -ing",
+  parent: "Be Verb Constructions"
+}
   };
 
   reports.forEach((report, reportIndex) => {
@@ -1030,11 +1030,7 @@ function buildLearningProfile(reports) {
      let target = String(
   item.reviewTarget || category
 ).trim();
-const mapping = skillMapping[target.toLowerCase()];
 
-if (mapping) {
-  target = mapping.title;
-}
 const normalizedTarget = target.toLowerCase().replace(/\s+/g, " ");
 
 if (
@@ -1051,9 +1047,13 @@ if (
   normalizedTarget.includes("busy") &&
   normalizedTarget.includes("-ing")
 ) {
-  target = "be verb + adjective + -ing";
+  target = "be busy + -ing";
 }
+const mapping = skillMapping[target.toLowerCase()];
 
+if (mapping) {
+  target = mapping.title;
+}
 const key = `${category.toLowerCase()}::${target.toLowerCase()}`;
 
       if (!evidenceMap[key]) {
