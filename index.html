@@ -1016,7 +1016,11 @@ function buildLearningProfile(reports) {
         return;
       }
 
-      const key = category.toLowerCase();
+      const target = String(
+  item.reviewTarget || category
+).trim();
+
+const key = `${category.toLowerCase()}::${target.toLowerCase()}`;
 
       if (!evidenceMap[key]) {
         evidenceMap[key] = {
