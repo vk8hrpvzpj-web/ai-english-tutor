@@ -1016,9 +1016,28 @@ function buildLearningProfile(reports) {
         return;
       }
 
-      const target = String(
+     let target = String(
   item.reviewTarget || category
 ).trim();
+
+const normalizedTarget = target.toLowerCase().replace(/\s+/g, " ");
+
+if (
+  normalizedTarget.includes("develop") &&
+  normalizedTarget.includes("web app")
+) {
+  target = "develop/build a web app";
+} else if (
+  normalizedTarget.includes("build") &&
+  normalizedTarget.includes("web app")
+) {
+  target = "develop/build a web app";
+} else if (
+  normalizedTarget.includes("busy") &&
+  normalizedTarget.includes("-ing")
+) {
+  target = "be verb + adjective + -ing";
+}
 
 const key = `${category.toLowerCase()}::${target.toLowerCase()}`;
 
