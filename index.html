@@ -703,8 +703,8 @@ const historicalWeaknesses = reports
   }));
 
 const weaknessHistory = [
-  ...profileWeaknesses,
-  ...historicalWeaknesses
+  ...historicalWeaknesses,
+  ...profileWeaknesses
 ]
   .filter((item, index, array) =>
     array.findIndex(other =>
