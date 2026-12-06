@@ -990,6 +990,17 @@ function getLocal(key,defaultValue=[]){
 function buildLearningProfile(reports) {
   const evidenceMap = {};
 
+  const skillMapping = {
+    "be verb + adjective": {
+      title: "be + adjective",
+      parent: "Be Verb Constructions"
+    },
+    "be verb + adjective + -ing": {
+      title: "be busy + -ing",
+      parent: "Be Verb Constructions"
+    }
+  };
+
   reports.forEach((report, reportIndex) => {
     const evidence = Array.isArray(report.learningEvidence)
       ? report.learningEvidence
@@ -1019,7 +1030,11 @@ function buildLearningProfile(reports) {
      let target = String(
   item.reviewTarget || category
 ).trim();
+const mapping = skillMapping[target.toLowerCase()];
 
+if (mapping) {
+  target = mapping.title;
+}
 const normalizedTarget = target.toLowerCase().replace(/\s+/g, " ");
 
 if (
@@ -1045,6 +1060,7 @@ const key = `${category.toLowerCase()}::${target.toLowerCase()}`;
         evidenceMap[key] = {
           title: target,
 category,
+         parent: mapping?.parent || "",
 description: "",
           errorCount: 0,
           correctReuseCount: 0,
@@ -1126,6 +1142,7 @@ description: "",
     return {
       title: item.title,
       category: item.category,
+     parent: item.parent || "",
       description: item.description,
       sessionsSeen,
       firstSeen: item.firstSeen,
@@ -1319,12 +1336,13 @@ saveLocal("aiTutorProfile", profile);
 
 profile.weaknesses.forEach(item => {
   const category = item.category || "Other";
+const groupName = item.parent || category;
 
-  if (!groupedWeaknesses[category]) {
-    groupedWeaknesses[category] = [];
-  }
+if (!groupedWeaknesses[groupName]) {
+  groupedWeaknesses[groupName] = [];
+}
 
-  groupedWeaknesses[category].push(item);
+groupedWeaknesses[groupName].push(item);
 });
 
 Object.entries(groupedWeaknesses).forEach(([category, items]) => {
