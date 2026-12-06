@@ -1315,7 +1315,25 @@ saveLocal("aiTutorProfile", profile);
     "기록 누적 중": "기록 누적 중"
   };
 
-  profile.weaknesses.forEach(item => {
+ const groupedWeaknesses = {};
+
+profile.weaknesses.forEach(item => {
+  const category = item.category || "Other";
+
+  if (!groupedWeaknesses[category]) {
+    groupedWeaknesses[category] = [];
+  }
+
+  groupedWeaknesses[category].push(item);
+});
+
+Object.entries(groupedWeaknesses).forEach(([category, items]) => {
+  html += `
+    <div class="category-group">
+      <h4>${escapeHTML(category)}</h4>
+  `;
+
+  items.forEach(item => {
     const status = item.status || "기록 누적 중";
     const statusLabel = statusLabels[status] || status;
 
@@ -1348,6 +1366,8 @@ saveLocal("aiTutorProfile", profile);
     `;
   });
 
+  html += `</div>`;
+});
   $("profile").innerHTML = html;
 };
 
