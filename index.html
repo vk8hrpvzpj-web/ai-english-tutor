@@ -1259,7 +1259,9 @@ function escapeHTML(str){
 
 
 $("profileBtn").onclick = () => {
-  const profile = getLocal("aiTutorProfile", null);
+  const reports = getLocal("aiTutorReports", []);
+const profile = buildLearningProfile(reports);
+saveLocal("aiTutorProfile", profile);
 
   if (!profile || !profile.totalSessions) {
     $("profile").innerHTML =
