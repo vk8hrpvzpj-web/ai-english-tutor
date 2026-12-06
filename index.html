@@ -1360,9 +1360,13 @@ Object.entries(groupedWeaknesses).forEach(([category, items]) => {
 
     html += `
       <div class="card">
-        <p><b>${escapeHTML(item.title || "")}</b></p>
+      <p><b>${escapeHTML(item.title || "")}</b></p>
 
-        <p>${escapeHTML(item.description || "")}</p>
+<p class="small">
+  카테고리: ${escapeHTML(item.category || "Other")}
+</p>
+
+<p>${escapeHTML(item.description || "")}</p>
 
         <p>
           <b>학습 상태:</b>
