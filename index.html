@@ -986,69 +986,33 @@ function getLocal(key,defaultValue=[]){
 
 
 
+
 function buildLearningProfile(reports) {
-  const legacyMap = {};
   const evidenceMap = {};
 
   reports.forEach((report, reportIndex) => {
-
     const evidence = Array.isArray(report.learningEvidence)
       ? report.learningEvidence
       : [];
 
-    // 1. 과거 학습 기록 보존
-    // 새로운 학습 증거가 없는 세션만 기존 약점 목록 사용
-    if (evidence.length === 0) {
-      const weaknesses = Array.isArray(report.weaknesses)
-        ? report.weaknesses
-        : [];
-
-      weaknesses.forEach(item => {
-        const title = String(item.title || "").trim();
-        if (!title) return;
-
-        const key = title.toLowerCase();
-
-        if (!legacyMap[key]) {
-          legacyMap[key] = {
-            title,
-            description: item.description || "",
-            sessionsSeen: 0,
-            firstSeen: report.date || "",
-            lastSeen: report.date || "",
-            examples: [],
-            errorCount: 0,
-            correctReuseCount: 0,
-            status: "기록 누적 중"
-          };
-        }
-
-        const weakness = legacyMap[key];
-
-        weakness.sessionsSeen++;
-        weakness.lastSeen = report.date || weakness.lastSeen;
-
-        if (item.description) {
-          weakness.description = item.description;
-        }
-
-        if (
-          item.example &&
-          !weakness.examples.includes(item.example) &&
-          weakness.examples.length < 3
-        ) {
-          weakness.examples.push(item.example);
-        }
-      });
-    }
-
-    // 2. 새로운 학습 증거를 카테고리별로 통합
     evidence.forEach(item => {
       const category = String(
         item.weaknessCategory || "None"
       ).trim();
 
       if (!category || category.toLowerCase() === "none") {
+        return;
+      }
+
+      const hasError =
+        item.isCorrect === false ||
+        item.masteryEvidence === "incorrect_reuse";
+
+      const isCorrectReuse =
+        item.masteryEvidence === "correct_reuse";
+
+      // 실제 오류도 정확한 재사용도 없는 기록은 제외
+      if (!hasError && !isCorrectReuse) {
         return;
       }
 
@@ -1075,27 +1039,23 @@ function buildLearningProfile(reports) {
 
       weakness.lastSeen = report.date || weakness.lastSeen;
 
-      if (item.reviewTarget) {
-        weakness.title = item.reviewTarget;
-      }
-
-      if (item.errorEvidence) {
-        weakness.description = item.errorEvidence;
-      }
-
-      const hasError =
-        Boolean(item.errorEvidence) ||
-        item.isCorrect === false ||
-        item.masteryEvidence === "incorrect_reuse";
-
       if (hasError) {
         weakness.errorCount++;
         weakness.sessions.add(reportIndex);
         weakness.errorSessions.add(reportIndex);
-        weakness.lastErrorIndex = reportIndex;
+       if (
+  weakness.lastErrorIndex === -1 ||
+  reportIndex < weakness.lastErrorIndex
+) {
+  weakness.lastErrorIndex = reportIndex;
+}
+
+        if (item.errorEvidence) {
+          weakness.description = item.errorEvidence;
+        }
       }
 
-      if (item.masteryEvidence === "correct_reuse") {
+      if (isCorrectReuse) {
         weakness.correctReuseCount++;
         weakness.sessions.add(reportIndex);
         weakness.correctSessions.add(reportIndex);
@@ -1109,18 +1069,16 @@ function buildLearningProfile(reports) {
     });
   });
 
-  // 3. 과거 기록과 새로운 카테고리 기록 통합
-  const legacyWeaknesses = Object.values(legacyMap);
-
-  const evidenceWeaknesses = Object.values(evidenceMap).map(item => {
+  const weaknesses = Object.values(evidenceMap).map(item => {
     const sessionsSeen = item.sessions.size;
     const correctSessions = item.correctSessions.size;
     const contextCount = item.contexts.size;
 
+    // reports는 최신 세션부터 저장되어 있음
     const sessionsSinceLastError =
       item.lastErrorIndex === -1
         ? reports.length
-        : reports.length - 1 - item.lastErrorIndex;
+        : item.lastErrorIndex;
 
     let status = "Needs Practice";
 
@@ -1131,7 +1089,6 @@ function buildLearningProfile(reports) {
       sessionsSinceLastError >= 3
     ) {
       status = "Mastered";
-
     } else if (
       item.correctReuseCount >= 3 &&
       correctSessions >= 2 &&
@@ -1139,7 +1096,6 @@ function buildLearningProfile(reports) {
       sessionsSinceLastError >= 2
     ) {
       status = "Stabilizing";
-
     } else if (item.correctReuseCount >= 1) {
       status = "Improving";
     }
@@ -1161,13 +1117,9 @@ function buildLearningProfile(reports) {
     };
   });
 
-  const weaknesses = [
-    ...legacyWeaknesses,
-    ...evidenceWeaknesses
-  ].sort((a, b) => {
-    return (b.errorCount || b.sessionsSeen) -
-           (a.errorCount || a.sessionsSeen);
-  });
+  weaknesses.sort((a, b) =>
+    b.errorCount - a.errorCount
+  );
 
   return {
     updatedAt: new Date().toISOString(),
@@ -1176,6 +1128,7 @@ function buildLearningProfile(reports) {
     weaknesses
   };
 }
+
 
 
 
