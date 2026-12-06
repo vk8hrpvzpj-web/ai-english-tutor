@@ -990,18 +990,92 @@ function getLocal(key,defaultValue=[]){
 
 
 
+
 function buildLearningProfile(reports) {
   const evidenceMap = {};
 
   const skillMapping = {
-    "be verb + adjective": {
+    be_adjective: {
       title: "be + adjective",
-      parent: "Be Verb Constructions"
+      parent: "Be Verb Constructions",
+      category: "Sentence Structure"
     },
-   "be busy + -ing": {
-  title: "be busy + -ing",
-  parent: "Be Verb Constructions"
-}
+    busy_gerund: {
+      title: "be busy + -ing",
+      parent: "Be Verb Constructions",
+      category: "Sentence Structure"
+    }
+  };
+
+  const getOrCreateWeakness = (
+    key,
+    title,
+    category,
+    parent,
+    report
+  ) => {
+    if (!evidenceMap[key]) {
+      evidenceMap[key] = {
+        title,
+        category,
+        parent: parent || "",
+        description: "",
+        errorCount: 0,
+        correctReuseCount: 0,
+        sessions: new Set(),
+        errorSessions: new Set(),
+        correctSessions: new Set(),
+        contexts: new Set(),
+        firstSeen: report.date || "",
+        lastSeen: report.date || "",
+        lastErrorIndex: -1
+      };
+    }
+
+    return evidenceMap[key];
+  };
+
+  const recordEvidence = (
+    weakness,
+    masteryEvidence,
+    item,
+    report,
+    reportIndex
+  ) => {
+    weakness.lastSeen = report.date || weakness.lastSeen;
+
+    const hasError =
+      item.isCorrect === false ||
+      masteryEvidence === "incorrect_reuse";
+
+    if (hasError) {
+      weakness.errorCount++;
+      weakness.sessions.add(reportIndex);
+      weakness.errorSessions.add(reportIndex);
+
+      if (
+        weakness.lastErrorIndex === -1 ||
+        reportIndex < weakness.lastErrorIndex
+      ) {
+        weakness.lastErrorIndex = reportIndex;
+      }
+
+      if (item.errorEvidence) {
+        weakness.description = item.errorEvidence;
+      }
+    }
+
+    if (masteryEvidence === "correct_reuse") {
+      weakness.correctReuseCount++;
+      weakness.sessions.add(reportIndex);
+      weakness.correctSessions.add(reportIndex);
+
+      const context = String(report.scenario || "").trim();
+
+      if (context) {
+        weakness.contexts.add(context);
+      }
+    }
   };
 
   reports.forEach((report, reportIndex) => {
@@ -1010,6 +1084,43 @@ function buildLearningProfile(reports) {
       : [];
 
     evidence.forEach(item => {
+      const skillEvidence = Array.isArray(item.skillEvidence)
+        ? item.skillEvidence
+        : [];
+
+      const recognizedSkills = skillEvidence.filter(skill =>
+        skillMapping[skill.skillId]
+      );
+
+      // 개별 기술 증거가 있으면 기술별로 독립 기록
+      if (recognizedSkills.length > 0) {
+        recognizedSkills.forEach(skill => {
+          const mapping = skillMapping[skill.skillId];
+
+          const key = `skill::${skill.skillId}`;
+
+          const weakness = getOrCreateWeakness(
+            key,
+            mapping.title,
+            mapping.category,
+            mapping.parent,
+            report
+          );
+
+          recordEvidence(
+            weakness,
+            skill.masteryEvidence,
+            item,
+            report,
+            reportIndex
+          );
+        });
+
+        // 기술별 기록이 있으면 기존 통합 카테고리 기록은 중복 생성하지 않음
+        return;
+      }
+
+      // 기존 학습 기록과 다른 약점 유형은 기존 방식으로 유지
       const category = String(
         item.weaknessCategory || "None"
       ).trim();
@@ -1018,96 +1129,62 @@ function buildLearningProfile(reports) {
         return;
       }
 
+      const masteryEvidence =
+        item.masteryEvidence || "not_tested";
+
       const hasError =
         item.isCorrect === false ||
-        item.masteryEvidence === "incorrect_reuse";
+        masteryEvidence === "incorrect_reuse";
 
       const isCorrectReuse =
-        item.masteryEvidence === "correct_reuse";
+        masteryEvidence === "correct_reuse";
 
-      // 실제 오류도 정확한 재사용도 없는 기록은 제외
       if (!hasError && !isCorrectReuse) {
         return;
       }
 
-     let target = String(
-  item.reviewTarget || category
-).trim();
+      let target = String(
+        item.reviewTarget || category
+      ).trim();
 
-const normalizedTarget = target.toLowerCase().replace(/\s+/g, " ");
+      const normalizedTarget = target
+        .toLowerCase()
+        .replace(/\s+/g, " ");
 
-if (
-  normalizedTarget.includes("develop") &&
-  normalizedTarget.includes("web app")
-) {
-  target = "develop/build a web app";
-} else if (
-  normalizedTarget.includes("build") &&
-  normalizedTarget.includes("web app")
-) {
-  target = "develop/build a web app";
-} else if (
-  normalizedTarget.includes("busy") &&
-  normalizedTarget.includes("-ing")
-) {
-  target = "be busy + -ing";
-}
-const mapping = skillMapping[target.toLowerCase()];
-
-if (mapping) {
-  target = mapping.title;
-}
-const key = `${category.toLowerCase()}::${target.toLowerCase()}`;
-
-      if (!evidenceMap[key]) {
-        evidenceMap[key] = {
-          title: target,
-category,
-         parent: mapping?.parent || "",
-description: "",
-          errorCount: 0,
-          correctReuseCount: 0,
-          sessions: new Set(),
-          errorSessions: new Set(),
-          correctSessions: new Set(),
-          contexts: new Set(),
-          firstSeen: report.date || "",
-          lastSeen: report.date || "",
-          lastErrorIndex: -1
-        };
+      if (
+        normalizedTarget.includes("develop") &&
+        normalizedTarget.includes("web app")
+      ) {
+        target = "develop/build a web app";
+      } else if (
+        normalizedTarget.includes("build") &&
+        normalizedTarget.includes("web app")
+      ) {
+        target = "develop/build a web app";
+      } else if (
+        normalizedTarget.includes("busy") &&
+        normalizedTarget.includes("-ing")
+      ) {
+        target = "be busy + -ing";
       }
 
-      const weakness = evidenceMap[key];
+      const key = `${category.toLowerCase()}::${target.toLowerCase()}`;
 
-      weakness.lastSeen = report.date || weakness.lastSeen;
+      const weakness = getOrCreateWeakness(
+        key,
+        target,
+        category,
+        "",
+        report
+      );
 
-      if (hasError) {
-        weakness.errorCount++;
-        weakness.sessions.add(reportIndex);
-        weakness.errorSessions.add(reportIndex);
-       if (
-  weakness.lastErrorIndex === -1 ||
-  reportIndex < weakness.lastErrorIndex
-) {
-  weakness.lastErrorIndex = reportIndex;
-}
-
-        if (item.errorEvidence) {
-          weakness.description = item.errorEvidence;
-        }
-      }
-
-      if (isCorrectReuse) {
-        weakness.correctReuseCount++;
-        weakness.sessions.add(reportIndex);
-        weakness.correctSessions.add(reportIndex);
-
-        const context = String(report.scenario || "").trim();
-
-        if (context) {
-          weakness.contexts.add(context);
-        }
-      }
+      recordEvidence(
+        weakness,
+        masteryEvidence,
+        item,
+        report,
+        reportIndex
+      );
     });
   });
 
@@ -1145,7 +1222,7 @@ description: "",
     return {
       title: item.title,
       category: item.category,
-     parent: item.parent || "",
+      parent: item.parent || "",
       description: item.description,
       sessionsSeen,
       firstSeen: item.firstSeen,
@@ -1222,7 +1299,10 @@ const reportData={
     weaknessCategory: item.weaknessCategory || "None",
     errorEvidence: item.errorEvidence || "",
     reviewTarget: item.reviewTarget || "",
-    masteryEvidence: item.masteryEvidence || "not_tested"
+    masteryEvidence: item.masteryEvidence || "not_tested",
+   skillEvidence: Array.isArray(item.skillEvidence)
+  ? item.skillEvidence
+  : []
   }))
 };
 
