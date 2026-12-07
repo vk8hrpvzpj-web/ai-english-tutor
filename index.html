@@ -680,9 +680,33 @@ const profile = scenarioProfiles[selectedScenario];
 
 const reports = getLocal("aiTutorReports", []);
 
+
 const profileWeaknesses = Array.isArray(learnerProfile?.weaknesses)
   ? learnerProfile.weaknesses
       .filter(item => item.status !== "Mastered")
+      .map(item => {
+        const statusPriority = {
+          "Needs Practice": 300,
+          "Improving": 200,
+          "Stabilizing": 100
+        };
+
+        const priority =
+          (statusPriority[item.status] || 0) +
+          (Number(item.errorCount) || 0) * 10 -
+          (Number(item.correctReuseCount) || 0) * 4;
+
+        return {
+          title: item.title,
+          description: item.description || "",
+          category: item.category,
+          status: item.status,
+          priority,
+          errorCount: item.errorCount || 0,
+          correctReuseCount: item.correctReuseCount || 0
+        };
+      })
+      .sort((a, b) => b.priority - a.priority)
   : [];
 
 const historicalWeaknesses = reports
@@ -699,20 +723,19 @@ const historicalWeaknesses = reports
     title: item.reviewTarget || item.weaknessCategory,
     description: item.errorEvidence || "",
     category: item.weaknessCategory,
-    status: "Needs Practice"
+    status: "Needs Practice",
+    priority: 100
   }));
 
-const weaknessHistory = [
-  ...historicalWeaknesses,
-  ...profileWeaknesses
-]
-  .filter((item, index, array) =>
-    array.findIndex(other =>
-      other.category === item.category &&
-      other.title === item.title
-    ) === index
-  )
+// 학습 프로필이 있으면 프로필을 우선 사용
+// 프로필이 없을 때만 과거 기록으로 대체
+const weaknessHistory = (
+  profileWeaknesses.length > 0
+    ? profileWeaknesses
+    : historicalWeaknesses
+)
   .slice(0, 30);
+
   const response=await fetch(API+"/analyze",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
