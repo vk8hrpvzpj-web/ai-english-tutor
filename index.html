@@ -782,6 +782,10 @@ feedbackHistory.push({
  skillEvidence: Array.isArray(analysis.skillEvidence)
   ? analysis.skillEvidence
   : []
+ learningContext: analysis.learningContext || {
+  contextId: "general_conversation",
+  contextName: "General Conversation"
+}
 });
 
 
@@ -1375,6 +1379,10 @@ const reportData={
    skillEvidence: Array.isArray(item.skillEvidence)
   ? item.skillEvidence
   : []
+   learningContext: item.learningContext || {
+  contextId: "general_conversation",
+  contextName: "General Conversation"
+}
   }))
 };
 
