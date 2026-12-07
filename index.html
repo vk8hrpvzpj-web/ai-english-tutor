@@ -1190,17 +1190,33 @@ function buildLearningProfile(reports) {
         return;
       }
 
-      if (
-        normalizedTarget.includes("develop") &&
-        normalizedTarget.includes("web app")
-      ) {
-        target = "develop/build a web app";
-      } else if (
-        normalizedTarget.includes("build") &&
-        normalizedTarget.includes("web app")
-      ) {
-        target = "develop/build a web app";
-      }
+    
+const softwareDevelopmentTerms = [
+  "develop",
+  "build",
+  "work on",
+  "make",
+  "software product",
+  "web app",
+  "application",
+  "app"
+];
+
+const isSoftwareDevelopmentGoal =
+  softwareDevelopmentTerms.some(term =>
+    normalizedTarget.includes(term)
+  ) &&
+  (
+    normalizedTarget.includes("develop") ||
+    normalizedTarget.includes("build") ||
+    normalizedTarget.includes("work on") ||
+    normalizedTarget.includes("make")
+  );
+
+if (isSoftwareDevelopmentGoal) {
+  target = "develop/build/work on + software product";
+}
+
 
       const key =
         `${category.toLowerCase()}::${target.toLowerCase()}`;
