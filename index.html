@@ -991,6 +991,7 @@ function getLocal(key,defaultValue=[]){
 
 
 
+
 function buildLearningProfile(reports) {
   const evidenceMap = {};
 
@@ -1092,15 +1093,13 @@ function buildLearningProfile(reports) {
         skillMapping[skill.skillId]
       );
 
-      // 개별 기술 증거가 있으면 기술별로 독립 기록
+      // 개별 스킬 증거가 있으면 스킬별로 기록
       if (recognizedSkills.length > 0) {
         recognizedSkills.forEach(skill => {
           const mapping = skillMapping[skill.skillId];
 
-          const key = `skill::${skill.skillId}`;
-
           const weakness = getOrCreateWeakness(
-            key,
+            `skill::${skill.skillId}`,
             mapping.title,
             mapping.category,
             mapping.parent,
@@ -1116,11 +1115,9 @@ function buildLearningProfile(reports) {
           );
         });
 
-        // 기술별 기록이 있으면 기존 통합 카테고리 기록은 중복 생성하지 않음
         return;
       }
 
-      // 기존 학습 기록과 다른 약점 유형은 기존 방식으로 유지
       const category = String(
         item.weaknessCategory || "None"
       ).trim();
@@ -1151,6 +1148,48 @@ function buildLearningProfile(reports) {
         .toLowerCase()
         .replace(/\s+/g, " ");
 
+      // 과거 기록도 개별 스킬 항목으로 통합
+      let legacySkillId = null;
+
+      if (
+        normalizedTarget.includes("busy") &&
+        (
+          normalizedTarget.includes("-ing") ||
+          normalizedTarget.includes("동명사")
+        )
+      ) {
+        legacySkillId = "busy_gerund";
+      } else if (
+        normalizedTarget.includes("be verb + adjective") ||
+        normalizedTarget.includes("be + adjective") ||
+        normalizedTarget.includes("be동사") && 
+        normalizedTarget.includes("형용사")
+      ) {
+        legacySkillId = "be_adjective";
+      }
+
+      if (legacySkillId) {
+        const mapping = skillMapping[legacySkillId];
+
+        const weakness = getOrCreateWeakness(
+          `skill::${legacySkillId}`,
+          mapping.title,
+          mapping.category,
+          mapping.parent,
+          report
+        );
+
+        recordEvidence(
+          weakness,
+          masteryEvidence,
+          item,
+          report,
+          reportIndex
+        );
+
+        return;
+      }
+
       if (
         normalizedTarget.includes("develop") &&
         normalizedTarget.includes("web app")
@@ -1161,14 +1200,10 @@ function buildLearningProfile(reports) {
         normalizedTarget.includes("web app")
       ) {
         target = "develop/build a web app";
-      } else if (
-        normalizedTarget.includes("busy") &&
-        normalizedTarget.includes("-ing")
-      ) {
-        target = "be busy + -ing";
       }
 
-      const key = `${category.toLowerCase()}::${target.toLowerCase()}`;
+      const key =
+        `${category.toLowerCase()}::${target.toLowerCase()}`;
 
       const weakness = getOrCreateWeakness(
         key,
@@ -1193,7 +1228,6 @@ function buildLearningProfile(reports) {
     const correctSessions = item.correctSessions.size;
     const contextCount = item.contexts.size;
 
-    // reports는 최신 세션부터 저장되어 있음
     const sessionsSinceLastError =
       item.lastErrorIndex === -1
         ? reports.length
@@ -1248,7 +1282,6 @@ function buildLearningProfile(reports) {
     weaknesses
   };
 }
-
 
 
 
