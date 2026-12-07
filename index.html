@@ -781,7 +781,7 @@ feedbackHistory.push({
   masteryEvidence: analysis.masteryEvidence || "not_tested",
  skillEvidence: Array.isArray(analysis.skillEvidence)
   ? analysis.skillEvidence
-  : []
+  : [],
  learningContext: analysis.learningContext || {
   contextId: "general_conversation",
   contextName: "General Conversation"
@@ -1378,7 +1378,7 @@ const reportData={
     masteryEvidence: item.masteryEvidence || "not_tested",
    skillEvidence: Array.isArray(item.skillEvidence)
   ? item.skillEvidence
-  : []
+  : [],
    learningContext: item.learningContext || {
   contextId: "general_conversation",
   contextName: "General Conversation"
